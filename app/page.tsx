@@ -14,26 +14,18 @@ import TechTag from './components/TechTag';
 import WorkCard from './components/works/WorkCard';
 import ShowMoreCard from './components/works/ShowMoreCard';
 import { works, featuredWorks, moreWorks } from './content/works';
+import { skills, topRowSkills, bottomRowSkills, type Skill } from './content/skills';
+import { timeline, type TimelineType } from './content/timeline';
 import { workDetails } from './components/works';
 import { cubicBezier, COLLAPSE_EASE, COLLAPSE_MS } from './lib/easing';
 
 /** 展開セクションの下に空ける余白(px)。root の space-y-10 と揃えている。 */
 const MORE_SECTION_GAP = 40;
-import { FaPython, FaReact, FaDocker, FaGithub, FaNetworkWired, FaShieldAlt, FaEnvelope } from 'react-icons/fa';
+import { FaGithub, FaEnvelope } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
-import { SiTypescript, SiNextdotjs, SiTailwindcss, SiCplusplus, SiBlender, SiVercel, SiGoogleappsscript, SiDart, SiFlutter, SiGimp, SiGo, SiCloudflare, SiLinux, SiPostgresql, SiZenn, SiQiita, SiNote, } from 'react-icons/si';
+import { SiZenn, SiQiita, SiNote } from 'react-icons/si';
 
 
-type SkillType = {
-  name: string;
-  icon: React.ReactNode;
-  exp: string;
-  level: number;
-  color: string;
-  category: 'LANGUAGE' | 'FRAMEWORK' | 'TOOLS' | 'CREATIVE';
-  description: string;
-  url?: string;
-};
 
 // 3Dコンポーネントを動的インポート（SSR無効化）
 const ModelViewer = dynamic(() => import('./components/ModelViewer'), { 
@@ -99,72 +91,32 @@ export default function Home() {
 
   const [hoveredSkill, setHoveredSkill] = useState<any>(null);
 
-  // スキルは 1 本の配列を唯一の定義とし、表示する行はカテゴリから導出する。
-  // 以前は上段/下段で配列を分けており、GAS(TOOLS) が「上段用（LANGUAGE / FRAMEWORK）」に
-  // 入るなど、変数名・コメントと中身がずれていた。
-  const allSkills: SkillType[] = useMemo(() => [
-    // --- LANGUAGE ---
-    { name: "Python", icon: <FaPython />, exp: "4年", level: 3, color: "text-blue-500", category: "LANGUAGE", description: "データ解析や、機械学習など様々な用途で使用しています！", url: "https://www.python.org/" },
-    { name: "C++", icon: <SiCplusplus />, exp: "2年", level: 3, color: "text-blue-700", category: "LANGUAGE", description: "CもC#も触ったことあります！", url: "https://cplusplus.com/" },
-    { name: "Go", icon: <SiGo />, exp: "1年", level: 2, color: "text-cyan-600", category: "LANGUAGE", description: "バックエンド開発に使用しています！DBにも触れています！", url: "https://go.dev/" },
-    { name: "TypeScript", icon: <SiTypescript />, exp: "1年", level: 2, color: "text-blue-600", category: "LANGUAGE", description: "Next.jsでのサイト作成に使用しています！", url: "https://www.typescriptlang.org/" },
-    { name: "Dart", icon: <SiDart />, exp: "1年", level: 2, color: "text-blue-400", category: "LANGUAGE", description: "Flutterでのアプリ開発に使用しています！", url: "https://dart.dev/" },
-
-    // --- FRAMEWORK ---
-    { name: "Flutter", icon: <SiFlutter />, exp: "1年", level: 3, color: "text-cyan-400", category: "FRAMEWORK", description: "クロスプラットフォーム最高！！", url: "https://flutter.dev/" },
-    { name: "Next.js", icon: <SiNextdotjs />, exp: "1年", level: 2, color: "text-slate-800", category: "FRAMEWORK", description: "現在メインで使用しているフレームワークです！", url: "https://nextjs.org/" },
-    { name: "React", icon: <FaReact />, exp: "1年", level: 2, color: "text-cyan-400", category: "FRAMEWORK", description: "いろいろ勉強中です！このサイトでも活用しています！", url: "https://react.dev/" },
-    { name: "Tailwind CSS", icon: <SiTailwindcss />, exp: "1年", level: 2, color: "text-cyan-500", category: "FRAMEWORK", description: "CSSについては以前勉強したので結構分かります！", url: "https://tailwindcss.com/" },
-
-    // --- TOOLS ---
-    { name: "GAS", icon: <SiGoogleappsscript />, exp: "4年", level: 3, color: "text-green-600", category: "TOOLS", description: "迷子・落とし物サイトなどで活躍中！高校から使い続けています！", url: "https://developers.google.com/apps-script" },
-    { name: "Docker", icon: <FaDocker />, exp: "1年", level: 3, color: "text-blue-500", category: "TOOLS", description: "Home OSの実験用に複数のコンテナを立ち上げてます！", url: "https://www.docker.com/" },
-    { name: "GitHub", icon: <FaGithub />, exp: "1年", level: 3, color: "text-slate-800", category: "TOOLS", description: "バージョン管理や、チーム開発で活用しています！", url: "https://github.com/" },
-    { name: "Vercel", icon: <SiVercel />, exp: "1年", level: 3, color: "text-slate-900", category: "TOOLS", description: "GitHubのレポジトリをデプロイするのに使用しています！", url: "https://vercel.com/" },
-    { name: "Cloudflare", icon: <SiCloudflare />, exp: "1年未満", level: 2, color: "text-orange-500", category: "TOOLS", description: "Workers / D1 / R2 で迷子・落とし物サイトを構築しています！", url: "https://www.cloudflare.com/" },
-    { name: "Linux", icon: <SiLinux />, exp: "1年", level: 2, color: "text-slate-800", category: "TOOLS", description: "Home OSのサーバー(Ubuntu)などで常用しています！", url: "https://www.kernel.org/" },
-    { name: "PostgreSQL", icon: <SiPostgresql />, exp: "1年未満", level: 2, color: "text-sky-700", category: "TOOLS", description: "バックエンド開発でデータベースとして使用しています！", url: "https://www.postgresql.org/" },
-
-    // --- CREATIVE ---
-    { name: "Blender", icon: <SiBlender />, exp: "4年", level: 3, color: "text-orange-500", category: "CREATIVE", description: "標準的なモデル作成のほか、バイト先で教えたりもしています。", url: "https://www.blender.org/" },
-    { name: "GIMP", icon: <SiGimp />, exp: "3年", level: 2, color: "text-slate-700", category: "CREATIVE", description: "画像編集をするときに使っています！", url: "https://www.gimp.org/" },
-  ], []);
-
-  // マーキーの行はカテゴリから導出する（上段: 書く技術 / 下段: 使う技術）
-  const topRowSkills = useMemo(
-    () => allSkills.filter((s) => s.category === 'LANGUAGE' || s.category === 'FRAMEWORK'),
-    [allSkills],
-  );
-  const bottomRowSkills = useMemo(
-    () => allSkills.filter((s) => s.category === 'TOOLS' || s.category === 'CREATIVE'),
-    [allSkills],
-  );
-  const [selectedSkill, setSelectedSkill] = useState<SkillType | null>(null);
+  const [selectedSkill, setSelectedSkill] = useState<Skill | null>(null);
   const [lastInteraction, setLastInteraction] = useState<number>(0);
 
   useEffect(() => {
-    if (allSkills.length > 0 && !selectedSkill) {
-      setSelectedSkill(allSkills[Math.floor(Math.random() * allSkills.length)]);
+    if (skills.length > 0 && !selectedSkill) {
+      setSelectedSkill(skills[Math.floor(Math.random() * skills.length)]);
     }
-  }, [allSkills, selectedSkill]);
+  }, [selectedSkill]);
 
   useEffect(() => {
     const interval = setInterval(() => {
       if (Date.now() - lastInteraction < 10000) return;
       
-      // ★ 引数に明示的に型 (prev: SkillType | null) をつけて any エラーを解消
-      setSelectedSkill((prev: SkillType | null) => {
-        if (!prev) return allSkills[0];
-        const currentIndex = allSkills.findIndex((s: SkillType) => s.name === prev.name);
-        const nextIndex = (currentIndex + 1) % allSkills.length;
-        return allSkills[nextIndex];
+      // ★ 引数に明示的に型 (prev: Skill | null) をつけて any エラーを解消
+      setSelectedSkill((prev: Skill | null) => {
+        if (!prev) return skills[0];
+        const currentIndex = skills.findIndex((s: Skill) => s.name === prev.name);
+        const nextIndex = (currentIndex + 1) % skills.length;
+        return skills[nextIndex];
       });
     }, 4000); 
 
     return () => clearInterval(interval);
-  }, [allSkills, lastInteraction]);
+  }, [lastInteraction]);
 
-  const handleSkillClick = (skill: SkillType) => {
+  const handleSkillClick = (skill: Skill) => {
     setSelectedSkill(skill);
     setLastInteraction(Date.now());
   };
@@ -349,61 +301,18 @@ export default function Home() {
           >
             <div className="absolute inset-0 overflow-y-auto overflow-x-hidden px-2 pt-6 pb-10 scroll-pt-6 custom-scrollbar snap-y snap-mandatory">
 
-              <ExpandableTimelineItem
-                date="2026.04"
-                title="ファイナンシャル・プランニング技能士3級 (FP3級)"
-                org="日本FP協会"
-                type="cert"
-              >
-                社会人として最低限のお金の知識を手に入れました！
-              </ExpandableTimelineItem>
-
-              <ExpandableTimelineItem
-                date="2025.12"
-                title="応用情報技術者 (AP)"
-                org="情報処理推進機構 (IPA)"
-                type="cert"
-              >
-                基本情報技術者の次のステップとして勉強し、一発で合格することができました！
-              </ExpandableTimelineItem>
-
-              <ExpandableTimelineItem
-                date="2025.09 - Present"
-                title="研究室配属"
-                org="知的ネットワーキング研究グループ"
-                type="edu"
-                isCurrent
-              >
-                IoTや無線、機械学習に関する研究を行なっています！
-              </ExpandableTimelineItem>
-
-              <ExpandableTimelineItem
-                date="2025.08"
-                title="基本情報技術者 (FE)"
-                org="情報処理推進機構 (IPA)"
-                type="cert"
-              >
-                大学の授業での学びを活かして、短期間で合格することができました！
-              </ExpandableTimelineItem>
-
-              <ExpandableTimelineItem
-                date="2023.04 - Present"
-                title="大阪公立大学 工学部 情報工学科"
-                org="Osaka Metropolitan University"
-                type="edu"
-                isCurrent
-              >
-                情報工学の基礎から応用まで幅広く学びながら、ネットワークやセキュリティ、IoTに関する研究に取り組んでいます。
-              </ExpandableTimelineItem>
-
-              <ExpandableTimelineItem
-                date="2020.04 - 2023.03"
-                title="京都市立西京高等学校 エンタープライジング科"
-                org="Kyoto Saikyo High School"
-                type="edu"
-              >
-                探究活動や委員会活動を通じて、主体的に様々なことに挑戦しました。部活は競技かるた部で、全国大会にも出場しました！(初戦が全国ですが...)
-              </ExpandableTimelineItem>
+              {timeline.map((entry) => (
+                <ExpandableTimelineItem
+                  key={`${entry.date}-${entry.title}`}
+                  date={entry.date}
+                  title={entry.title}
+                  org={entry.org}
+                  type={entry.type}
+                  isCurrent={entry.isCurrent}
+                >
+                  {entry.description}
+                </ExpandableTimelineItem>
+              ))}
 
             </div>
           </div>
@@ -431,7 +340,7 @@ export default function Home() {
                 >
                   {/* 左: アイコン */}
                   <div className={`text-4xl ${selectedSkill.color} w-14 h-14 bg-white rounded-xl shadow-sm border border-slate-100 flex items-center justify-center shrink-0`}>
-                    {selectedSkill.icon}
+                    <selectedSkill.icon />
                   </div>
                   
                   {/* 右: テキスト・ゲージ領域（重ならないようにflexで分割） */}
@@ -486,7 +395,7 @@ export default function Home() {
                     onClick={() => handleSkillClick(skill)}
                     className="w-12 h-12 flex items-center justify-center rounded-xl hover:bg-white hover:shadow-md transition-all duration-300 shrink-0 cursor-pointer group/icon"
                   >
-                    <div className={`text-2xl ${skill.color} transition-transform duration-300 group-hover/icon:scale-125`}>{skill.icon}</div>
+                    <div className={`text-2xl ${skill.color} transition-transform duration-300 group-hover/icon:scale-125`}><skill.icon /></div>
                   </div>
                 ))}
               </div>
@@ -501,7 +410,7 @@ export default function Home() {
                     onClick={() => handleSkillClick(skill)}
                     className="w-12 h-12 flex items-center justify-center rounded-xl hover:bg-white hover:shadow-md transition-all duration-300 shrink-0 cursor-pointer group/icon"
                   >
-                    <div className={`text-2xl ${skill.color} transition-transform duration-300 group-hover/icon:scale-125`}>{skill.icon}</div>
+                    <div className={`text-2xl ${skill.color} transition-transform duration-300 group-hover/icon:scale-125`}><skill.icon /></div>
                   </div>
                 ))}
               </div>
@@ -686,7 +595,7 @@ function SocialButton({ href, label, icon }: { href: string; label: string; icon
 }
 
 // アコーディオン機能を持たせたタイムラインのラッパーコンポーネント
-function ExpandableTimelineItem({ date, title, org, type, isCurrent, children }: { date: string, title: string, org?: string, type?: "cert" | "work" | "edu", isCurrent?: boolean, children: React.ReactNode }) {
+function ExpandableTimelineItem({ date, title, org, type, isCurrent, children }: { date: string, title: string, org?: string, type?: TimelineType, isCurrent?: boolean, children: React.ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -737,7 +646,7 @@ function ExpandableTimelineItem({ date, title, org, type, isCurrent, children }:
   );
 }
 
-function TimelineItem({ date, title, org, children, icon, isCurrent, type }: { date: string, title: string, org?: string, children?: ReactNode, icon?: string, isCurrent?: boolean, type?: "cert" | "work" | "edu" }) {
+function TimelineItem({ date, title, org, children, icon, isCurrent, type }: { date: string, title: string, org?: string, children?: ReactNode, icon?: string, isCurrent?: boolean, type?: TimelineType }) {
   return (
     <div className="relative pl-6 pb-6 border-l-2 border-slate-100 last:border-0 last:pb-0 hover:border-green-200 transition-colors group/item">
       
