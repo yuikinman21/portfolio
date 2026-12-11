@@ -1,6 +1,27 @@
 import type { WorkAccent } from './works';
 
 /**
+ * Bento カードのテーマカラー。ラベル（Label）の色名と揃えている。
+ * 作品の WorkAccent はこの部分集合。
+ */
+export type CardAccent = WorkAccent | 'green' | 'orange' | 'blue';
+
+/**
+ * ホバー演出（スポットライト・枠の光・枠線）に使う RGB 値。
+ * CSS 変数 --card-accent に入れ、rgba(var(--card-accent), α) で透明度を付けて使う。
+ * 値は Tailwind の各色 500（緑は Label に合わせて emerald）。
+ */
+export const accentRgb: Record<CardAccent, string> = {
+  indigo: '99, 102, 241',
+  purple: '168, 85, 247',
+  cyan: '6, 182, 212',
+  pink: '236, 72, 153',
+  green: '16, 185, 129',
+  orange: '249, 115, 22',
+  blue: '59, 130, 246',
+};
+
+/**
  * アクセントカラーごとのクラス名テーブル。
  * Tailwind は文字列連結したクラスを検出できないため、完全な形で静的に列挙する。
  */
@@ -18,7 +39,7 @@ export const accentStyles: Record<WorkAccent, {
 }> = {
   cyan: {
     label: 'cyan',
-    card: 'hover:border-cyan-300 bg-gradient-to-br from-cyan-50/50 to-white',
+    card: 'bg-gradient-to-br from-cyan-50/50 to-white',
     titleHover: 'group-hover:text-cyan-600',
     statusBadge: 'bg-cyan-100 text-cyan-700',
     statusDot: 'bg-cyan-500',
@@ -30,7 +51,7 @@ export const accentStyles: Record<WorkAccent, {
   },
   pink: {
     label: 'pink',
-    card: 'hover:border-pink-300 bg-gradient-to-br from-pink-50/50 to-white',
+    card: 'bg-gradient-to-br from-pink-50/50 to-white',
     titleHover: 'group-hover:text-pink-600',
     statusBadge: 'bg-pink-100 text-pink-600',
     statusDot: 'bg-pink-500',
@@ -42,7 +63,7 @@ export const accentStyles: Record<WorkAccent, {
   },
   indigo: {
     label: 'indigo',
-    card: 'hover:border-indigo-300 bg-gradient-to-br from-indigo-50/50 to-white',
+    card: 'bg-gradient-to-br from-indigo-50/50 to-white',
     titleHover: 'group-hover:text-indigo-600',
     statusBadge: 'bg-indigo-100 text-indigo-600',
     statusDot: 'bg-indigo-500',
@@ -54,7 +75,7 @@ export const accentStyles: Record<WorkAccent, {
   },
   purple: {
     label: 'purple',
-    card: 'hover:border-purple-300 bg-gradient-to-br from-purple-50/50 to-white',
+    card: 'bg-gradient-to-br from-purple-50/50 to-white',
     titleHover: 'group-hover:text-purple-600',
     statusBadge: 'bg-purple-100 text-purple-700',
     statusDot: 'bg-purple-500',

@@ -121,6 +121,7 @@ export default function WorkCard({ work, onOpen, className, delay = 0, reveal = 
     <AnimatedBentoCard
       delay={reveal ? 0.05 + index * 0.08 : delay}
       reveal={reveal}
+      accent={work.accent}
       // 閉じるときは逆順（下のカードから）に、高さが縮み切る前に素早く消す
       exit={reveal ? {
         opacity: 0,

@@ -233,7 +233,7 @@ export default function Home() {
       <main className="grid grid-cols-1 md:grid-cols-6 lg:grid-cols-4 gap-4 md:gap-6 auto-rows-[minmax(180px,auto)]">
         
         {/* 1. Profile Image Card */}
-        <AnimatedBentoCard delay={0.1} className="md:col-span-3 lg:col-span-2 md:row-span-2 min-h-[350px] flex flex-col items-center justify-center p-8 bg-gradient-to-b from-slate-50 to-white group relative overflow-hidden">
+        <AnimatedBentoCard delay={0.1} accent="indigo" className="md:col-span-3 lg:col-span-2 md:row-span-2 min-h-[350px] flex flex-col items-center justify-center p-8 bg-gradient-to-b from-slate-50 to-white group relative overflow-hidden">
           <div className="absolute top-0 inset-x-0 h-32 bg-gradient-to-b from-indigo-50/50 to-transparent pointer-events-none" />
           
           <div
@@ -257,7 +257,7 @@ export default function Home() {
         </AnimatedBentoCard>
 
         {/* 2. About Me */}
-        <AnimatedBentoCard delay={0.2} className="md:col-span-3 lg:col-span-2 p-8 flex flex-col justify-center">
+        <AnimatedBentoCard delay={0.2} accent="indigo" className="md:col-span-3 lg:col-span-2 p-8 flex flex-col justify-center">
           <Label text="01. WHO AM I" color="indigo" />
           <h3 className="text-xl font-bold text-slate-800 leading-snug">
             様々なことに挑戦中の<span className="text-indigo-600">大学生</span>です！
@@ -271,7 +271,7 @@ export default function Home() {
         </AnimatedBentoCard>
 
         {/* 3. 3D Showcase (02. 3D WORKS) */}
-        <AnimatedBentoCard delay={0.3} className="md:col-span-3 lg:col-span-2 md:row-span-2 min-h-[420px] md:min-h-[300px] relative group bg-slate-900 overflow-hidden border-slate-800">
+        <AnimatedBentoCard delay={0.3} accent="purple" className="md:col-span-3 lg:col-span-2 md:row-span-2 min-h-[420px] md:min-h-[300px] relative group bg-slate-900 overflow-hidden border-slate-800">
           <div className="absolute top-6 left-6 z-20 pointer-events-none">
             <Label text="02. 3D WORKS" color="purple" />
             <p className="text-slate-400 text-xs mt-1">Interactive 3D Demo with React Three Fiber</p>
@@ -289,7 +289,7 @@ export default function Home() {
         </AnimatedBentoCard>
 
         {/* 4. Timeline (History & Status) */}
-        <AnimatedBentoCard delay={0.4} className="md:col-span-3 lg:col-span-1 p-6 flex flex-col group h-full min-h-[400px]">
+        <AnimatedBentoCard delay={0.4} accent="green" className="md:col-span-3 lg:col-span-1 p-6 flex flex-col group h-full min-h-[400px]">
           <Label text="03. TIMELINE" color="green" />
 
           <div 
@@ -320,7 +320,7 @@ export default function Home() {
         
 
         {/* 5. Tech Stack & Focus */}
-        <AnimatedBentoCard delay={0.5} className="md:col-span-6 lg:col-span-1 p-6 flex flex-col bg-white overflow-hidden h-full">
+        <AnimatedBentoCard delay={0.5} accent="blue" className="md:col-span-6 lg:col-span-1 p-6 flex flex-col bg-white overflow-hidden h-full">
           <Label text="04. TECH STACK & FOCUS" color="blue" />
 
           {/* ★ インライン詳細情報エリア (高さを140pxに拡張し、内部構造を整理) */}
@@ -518,7 +518,7 @@ export default function Home() {
 
       <main className="grid grid-cols-1 md:grid-cols-6 lg:grid-cols-4 gap-4 md:gap-6 auto-rows-[minmax(180px,auto)]">
         {/* 8. GitHub Link */}
-        <AnimatedBentoCard delay={0.9} href="https://github.com/yuikinman21" target="_blank" rel="noopener noreferrer" className="md:col-span-6 lg:col-span-4 p-6 md:p-8 flex items-center group hover:border-slate-300 bg-slate-50 transition-colors cursor-pointer">
+        <AnimatedBentoCard delay={0.9} accent="orange" href="https://github.com/yuikinman21" target="_blank" rel="noopener noreferrer" className="md:col-span-6 lg:col-span-4 p-6 md:p-8 flex items-center group bg-slate-50 transition-colors cursor-pointer">
 
           <div className="flex flex-col xl:flex-row xl:items-center gap-5 xl:gap-8 w-full h-full">
             {/* 左側：テキスト情報 */}
