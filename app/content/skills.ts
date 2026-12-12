@@ -43,13 +43,15 @@ export const skills: Skill[] = [
   { name: "Docker", logo: "/icons/docker.svg", exp: "1年", level: 3, category: "TOOLS", description: "Home OSの実験用に複数のコンテナを立ち上げてます！", url: "https://www.docker.com/" },
   { name: "GitHub", logo: "/icons/github.svg", exp: "1年", level: 3, category: "TOOLS", description: "バージョン管理や、チーム開発で活用しています！", url: "https://github.com/" },
   { name: "Vercel", logo: "/icons/vercel.svg", exp: "1年", level: 3, category: "TOOLS", description: "GitHubのレポジトリをデプロイするのに使用しています！", url: "https://vercel.com/" },
-  { name: "Cloudflare", logo: "/icons/cloudflare.svg", exp: "1年未満", level: 2, category: "TOOLS", description: "Workers / D1 / R2 で迷子・落とし物サイトを構築しています！", url: "https://www.cloudflare.com/" },
+  { name: "Cloudflare", logo: "/icons/cloudflare.svg", exp: "1年", level: 2, category: "TOOLS", description: "Workers / D1 / R2 で迷子・落とし物サイトを構築しています！", url: "https://www.cloudflare.com/" },
   { name: "Google Cloud", logo: "/icons/googlecloud.svg", exp: "1年", level: 2, category: "TOOLS", description: "バックエンド開発でインフラとして使用しています！", url: "https://cloud.google.com/" },
   { name: "Linux", logo: "/icons/linux.svg", exp: "1年", level: 2, category: "TOOLS", description: "Home OSのサーバー(Ubuntu)などで常用しています！", url: "https://www.kernel.org/" },
-  { name: "PostgreSQL", logo: "/icons/postgresql.svg", exp: "1年未満", level: 2, category: "TOOLS", description: "バックエンド開発でデータベースとして使用しています！", url: "https://www.postgresql.org/" },
+  { name: "PostgreSQL", logo: "/icons/postgresql.svg", exp: "1年", level: 2, category: "TOOLS", description: "バックエンド開発でデータベースとして使用しています！", url: "https://www.postgresql.org/" },
 
   // --- CREATIVE ---
   { name: "Blender", logo: "/icons/blender.svg", exp: "4年", level: 3, category: "CREATIVE", description: "標準的なモデル作成のほか、バイト先で教えたりもしています。", url: "https://www.blender.org/" },
+  // ロゴは public/icons/figma.svg（devicon ではなく、公式ロゴの形を SVG で書き起こしたもの）
+  { name: "Figma", logo: "/icons/figma.svg", exp: "1年", level: 2, category: "CREATIVE", description: "UI のデザインや画面の構成を共有するときに使っています！", url: "https://www.figma.com/" },
   { name: "GIMP", logo: "/icons/gimp.svg", exp: "3年", level: 2, category: "CREATIVE", description: "画像編集をするときに使っています！", url: "https://www.gimp.org/" },
 ];
 
