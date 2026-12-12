@@ -513,7 +513,7 @@ export default function Home() {
 
       <main className="grid grid-cols-1 md:grid-cols-6 lg:grid-cols-4 gap-4 md:gap-6 auto-rows-[minmax(180px,auto)]">
         {/* 8. GitHub Link */}
-        <AnimatedBentoCard delay={0.9} accent="orange" href="https://github.com/yuikinman21" target="_blank" rel="noopener noreferrer" className="md:col-span-6 lg:col-span-4 p-6 md:p-8 flex items-center group bg-slate-50 transition-colors cursor-pointer">
+        <AnimatedBentoCard delay={0.9} accent="orange" href="https://github.com/yuikinman21" target="_blank" rel="noopener noreferrer" className="md:col-span-6 lg:col-span-4 p-6 md:p-8 flex items-center group transition-colors cursor-pointer">
 
           <div className="flex flex-col xl:flex-row xl:items-center gap-5 xl:gap-8 w-full h-full">
             {/* 左側：テキスト情報 */}
