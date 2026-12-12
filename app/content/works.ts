@@ -144,6 +144,13 @@ export const works: Work[] = [
       '機械学習を用いたスマートホームデバイスの脅威検知',
       '各マルウェアの通信特徴を分析し、異常検知・マルウェア識別モデルを構築',
     ],
+    // プレ卒論発表のタイトルスライド（Canva のスライドの 1 枚目を書き出したもの）
+    cardImage: {
+      src: '/iot-malware-research-title.png',
+      alt: 'IoT機器のフロー特徴量を用いたマルウェアごとの多値分類および重要特徴量分析（タイトルスライド）',
+      fit: 'cover',
+      bg: 'bg-[#2f86eb]',
+    },
     cardTags: ['Python', 'Network Security', 'Machine Learning', 'Packet Analysis'],
     period: '2025.09-2026.01',
     categories: ['Research', 'Security'],
