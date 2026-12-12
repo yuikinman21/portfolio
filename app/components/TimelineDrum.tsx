@@ -110,6 +110,9 @@ export default function TimelineDrum() {
         </div>
       </div>
 
+      {/* ボックスが 2 列分に広いとき（技術スタックを広げて、こちらが 3D の下へ寄ったとき）は、
+          ドラムを左、詳細を右に並べる。縦に積むと横長のボックスに対して間延びするため。 */}
+      <div className="flex flex-1 flex-col min-h-0 @min-[32rem]:grid @min-[32rem]:grid-cols-2 @min-[32rem]:gap-6">
       {/* --- ドラム --- */}
       <div className="relative shrink-0 @min-[14rem]:mt-1" style={{ height: DRUM_H }}>
         {/* 中央の選択帯 */}
@@ -171,7 +174,7 @@ export default function TimelineDrum() {
           切り替えは、古い項目が消えるのを待たずに新しい項目を重ねて出す（mode="wait" にしない）。
           待つ設定だと、ドラムを素早く回して項目が立て続けに変わったとき、途中の項目が残って
           ドラムの中央と詳細が食い違うことがあったため。絶対配置なので重なっても位置はずれない。 */}
-      <div className="relative mt-2 flex-1 min-h-[185px] @min-[14rem]:min-h-[160px] border-t border-slate-100" aria-live="polite">
+      <div className="relative mt-2 flex-1 min-h-[185px] @min-[14rem]:min-h-[160px] border-t border-slate-100 @min-[32rem]:mt-1 @min-[32rem]:min-h-0 @min-[32rem]:border-t-0 @min-[32rem]:border-l @min-[32rem]:pl-6" aria-live="polite">
         <AnimatePresence initial={false}>
           <motion.div
             key={index}
@@ -204,6 +207,7 @@ export default function TimelineDrum() {
             <p className="text-xs leading-relaxed text-slate-600">{entry.description}</p>
           </motion.div>
         </AnimatePresence>
+      </div>
       </div>
     </div>
   );

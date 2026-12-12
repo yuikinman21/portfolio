@@ -58,6 +58,11 @@ export default function TechFull() {
     return () => ro.disconnect();
   }, [filter]);
 
+  // PC（lg）では、広げたボックスは 3D の横と、寄ってきた隣のボックスの上の 2 行にまたがる。
+  // そこで一覧は固定の高さにせず、残りの高さいっぱいに伸び縮みさせる（flex-1）。
+  // contain-size で一覧の中身を行の高さの計算に入れないので、行は 3D と隣のボックスの高さで決まり、下に空きが出ない。
+  // それ以外の幅では、測った固定の高さ（--panel-h）を使う。
+
   const tabs: SectionTab<Filter>[] = [
     { id: 'all', label: 'すべて', count: skills.length },
     ...skillCategories.map((c) => ({ id: c.id, label: c.label, count: skills.filter((s) => s.category === c.id).length })),
@@ -67,16 +72,14 @@ export default function TechFull() {
   let order = 0;
 
   return (
-    <div className="@container">
+    <div className="@container flex h-full flex-col">
       <div className="flex items-start justify-between gap-3">
         <div>
           <Label text="04. TECH STACK & FOCUS" color="blue" />
-          <h2 id="skills-heading" tabIndex={-1} className="text-2xl font-bold text-slate-800 outline-none">
+          {/* 見た目の見出しはラベルに任せ、読み上げ用の見出しだけ置く（広げたときのフォーカスの移り先も兼ねる） */}
+          <h2 id="skills-heading" tabIndex={-1} className="sr-only">
             技術スタック
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-slate-500">
-            使っている技術を分類ごとに並べています。名前を押すと公式サイトが開きます。
-          </p>
         </div>
         <CloseLink />
       </div>
@@ -106,8 +109,8 @@ export default function TechFull() {
         role="tabpanel"
         aria-labelledby={`skills-tab-${filter}`}
         tabIndex={0}
-        style={panelHeight ? { height: panelHeight } : undefined}
-        className={`relative mt-4 space-y-6 overflow-y-auto overscroll-y-contain outline-none ${scrollable ? 'pb-10 [mask-image:linear-gradient(to_bottom,black_calc(100%-2.5rem),transparent)]' : ''}`}
+        style={panelHeight ? ({ '--panel-h': `${panelHeight}px` } as React.CSSProperties) : undefined}
+        className={`relative mt-4 h-(--panel-h) space-y-6 overflow-y-auto lg:h-auto lg:min-h-80 lg:flex-1 lg:contain-size overscroll-y-contain outline-none ${scrollable ? 'pb-10 [mask-image:linear-gradient(to_bottom,black_calc(100%-2.5rem),transparent)]' : ''}`}
       >
         {sections.map((c) => (
           <section key={c.id} aria-labelledby={filter === 'all' ? `skills-${c.id}` : undefined}>

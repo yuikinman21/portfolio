@@ -306,14 +306,15 @@ export default function HomeView() {
         </AnimatedBentoCard>
         </ViewTransition>
 
-        {/* 4. Experience（実務・開発経験。押すと 2 列分に広がり、全件の詳細を読める） */}
+        {/* 4. Experience（実務・開発経験。押すと 2 列分に広がり、全件の詳細を読める）
+            技術スタックを広げているとき（PC）は 2 列分の横長になり、ドラムと詳細が横に並んで背が低くなるので、最低の高さを外す */}
         <ViewTransition default="box">
           <AnimatedBentoCard
             id="box-experience"
             delay={0.4}
             accent="green"
             onClick={expandOnClick('experience')}
-            className={`area-exp scroll-mt-6 p-6 flex flex-col group h-full ${open === 'experience' ? 'md:p-8' : 'min-h-[400px] cursor-pointer'}`}
+            className={`area-exp scroll-mt-6 p-6 flex flex-col group h-full ${open === 'experience' ? 'md:p-8' : `min-h-[400px] cursor-pointer ${open === 'skills' ? 'lg:min-h-0' : ''}`}`}
           >
             {open === 'experience' ? (
               <ExperienceFull />

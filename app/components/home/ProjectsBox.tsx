@@ -29,10 +29,10 @@ export default function ProjectsBox({ open, slug }: { open: boolean; slug: strin
       <div className="flex items-start justify-between gap-3">
         <div>
           <Label text="05. PROJECTS" color="purple" />
-          <h2 id="projects-heading" tabIndex={-1} className="text-xl font-bold text-slate-800 outline-none md:text-2xl">
+          {/* 見た目の見出しはラベルに任せ、読み上げ用の見出しだけ置く（広げたときのフォーカスの移り先も兼ねる） */}
+          <h2 id="projects-heading" tabIndex={-1} className="sr-only">
             プロジェクト
           </h2>
-          <p className="mt-1 text-sm text-slate-500">Web・IoT・研究など、これまでに取り組んだもの（{works.length} 件）</p>
         </div>
         {open ? <CloseLink /> : <ExpandLink href={sectionPath('projects')} id="open-projects" label="プロジェクトを広げる" />}
       </div>
@@ -43,8 +43,8 @@ export default function ProjectsBox({ open, slug }: { open: boolean; slug: strin
       <ul
         className={
           open
-            ? 'mt-5 grid grid-cols-1 gap-4 @min-[34rem]:grid-cols-2'
-            : 'project-carousel mt-5 -mx-6 flex snap-x snap-mandatory scroll-px-6 gap-3 overflow-x-auto px-6 pb-1 [scrollbar-width:none] @min-[34rem]:mx-0 @min-[34rem]:grid @min-[34rem]:grid-cols-2 @min-[34rem]:gap-4 @min-[34rem]:overflow-visible @min-[34rem]:px-0 @min-[34rem]:pb-0 @min-[56rem]:grid-cols-4'
+            ? 'mt-3 grid grid-cols-1 gap-4 @min-[34rem]:grid-cols-2'
+            : 'project-carousel mt-3 -mx-6 flex snap-x snap-mandatory scroll-px-6 gap-3 overflow-x-auto px-6 pb-1 [scrollbar-width:none] @min-[34rem]:mx-0 @min-[34rem]:grid @min-[34rem]:grid-cols-2 @min-[34rem]:gap-4 @min-[34rem]:overflow-visible @min-[34rem]:px-0 @min-[34rem]:pb-0 @min-[56rem]:grid-cols-4'
         }
       >
         {works.map((w) => (

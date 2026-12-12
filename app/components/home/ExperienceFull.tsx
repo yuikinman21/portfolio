@@ -60,6 +60,11 @@ export default function ExperienceFull() {
     return () => ro.disconnect();
   }, [filter]);
 
+  // PC（lg）では、広げたボックスは 3D の横と、寄ってきた隣のボックスの上の 2 行にまたがる。
+  // そこで一覧は固定の高さにせず、残りの高さいっぱいに伸び縮みさせる（flex-1）。
+  // contain-size で一覧の中身を行の高さの計算に入れないので、行は 3D と隣のボックスの高さで決まり、下に空きが出ない。
+  // それ以外の幅では、測った固定の高さ（--panel-h）を使う。
+
   const tabs: SectionTab<Filter>[] = [
     { id: 'all', label: 'すべて', count: timeline.length },
     ...timelineGroups.map((g) => ({
@@ -72,15 +77,15 @@ export default function ExperienceFull() {
 
   return (
     // @container: 一覧の日付を左に置くかどうかを、ボックス自身の幅で決める
-    <div className="@container">
+    <div className="@container flex h-full flex-col">
       <div className="flex items-start justify-between gap-3">
         <Label text="03. EXPERIENCE" color="green" />
         <CloseLink />
       </div>
-      <h2 id="experience-heading" tabIndex={-1} className="text-2xl font-bold text-slate-800 outline-none">
+      {/* 見た目の見出しはラベルに任せ、読み上げ用の見出しだけ置く（広げたときのフォーカスの移り先も兼ねる） */}
+      <h2 id="experience-heading" tabIndex={-1} className="sr-only">
         実務・開発経験
       </h2>
-      <p className="mt-2 text-sm leading-relaxed text-slate-500">勤務・学生団体での開発経験と、学業・資格の歩みを新しい順に並べています。</p>
 
       {/* 切り替え: 文字だけのタブ。選んでいるものは濃い文字と下線で示す。 */}
       <div className="mt-5">
@@ -95,8 +100,8 @@ export default function ExperienceFull() {
         role="tabpanel"
         aria-labelledby={`exp-tab-${filter}`}
         tabIndex={0}
-        style={listHeight ? { height: listHeight } : undefined}
-        className={`relative mt-4 overflow-y-auto overscroll-y-contain outline-none ${scrollable ? 'pb-10 [mask-image:linear-gradient(to_bottom,black_calc(100%-2.5rem),transparent)]' : ''}`}
+        style={listHeight ? ({ '--panel-h': `${listHeight}px` } as React.CSSProperties) : undefined}
+        className={`relative mt-4 h-(--panel-h) overflow-y-auto lg:h-auto lg:min-h-64 lg:flex-1 lg:contain-size overscroll-y-contain outline-none ${scrollable ? 'pb-10 [mask-image:linear-gradient(to_bottom,black_calc(100%-2.5rem),transparent)]' : ''}`}
       >
         {shown.map((t, i) => (
           <motion.li
