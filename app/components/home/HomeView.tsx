@@ -434,7 +434,7 @@ export default function HomeView() {
                   <div
                     key={`lang-${idx}`}
                     onClick={() => handleSkillClick(skill)}
-                    className="w-12 h-12 flex items-center justify-center rounded-xl hover:bg-white hover:shadow-md transition-all duration-300 shrink-0 cursor-pointer group/icon"
+                    className="w-12 h-12 flex items-center justify-center rounded-xl bg-white border border-slate-100 shadow-sm hover:border-blue-200 hover:shadow-md transition-all duration-300 shrink-0 cursor-pointer group/icon"
                   >
                     <Image src={skill.logo} alt={skill.name} width={24} height={24} unoptimized loading="eager" className="w-6 h-6 transition-transform duration-300 group-hover/icon:scale-125" />
                   </div>
@@ -449,7 +449,7 @@ export default function HomeView() {
                   <div
                     key={`tool-${idx}`}
                     onClick={() => handleSkillClick(skill)}
-                    className="w-12 h-12 flex items-center justify-center rounded-xl hover:bg-white hover:shadow-md transition-all duration-300 shrink-0 cursor-pointer group/icon"
+                    className="w-12 h-12 flex items-center justify-center rounded-xl bg-white border border-slate-100 shadow-sm hover:border-blue-200 hover:shadow-md transition-all duration-300 shrink-0 cursor-pointer group/icon"
                   >
                     <Image src={skill.logo} alt={skill.name} width={24} height={24} unoptimized loading="eager" className="w-6 h-6 transition-transform duration-300 group-hover/icon:scale-125" />
                   </div>
