@@ -155,13 +155,13 @@ export const works: Work[] = [
     label: 'PROJECT',
     accent: 'indigo',
     variant: 'split',
-    status: { text: 'NOW BUILDING', pulse: 'badge' },
+    status: { text: 'DEPLOYED', pulse: 'none' },
     title: '迷子・落とし物サイト',
     modalTitle: '迷子・落とし物サイト',
     summary: [
       '来場者も委員も使える、大学祭の迷子・落とし物の検索サービス',
       '立て看板を削減し、掲示物の経費を圧縮',
-      '今年の大学祭で実際に運用予定',
+      '2026年の大学祭で実際に運用',
       'クリックして詳細を見ることができます。',
     ],
     cardImage: {

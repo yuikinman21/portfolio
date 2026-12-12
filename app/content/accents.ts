@@ -36,6 +36,8 @@ export const accentStyles: Record<WorkAccent, {
   arrowButton: string;
   sliderDot: string;
   techTag: string;
+  /** 詳細モーダルの「サイトを見る」ボタン。見出しのグラデーションと同じ色にそろえる。 */
+  linkButton: string;
 }> = {
   cyan: {
     label: 'cyan',
@@ -48,6 +50,7 @@ export const accentStyles: Record<WorkAccent, {
     arrowButton: 'text-cyan-400 border-cyan-200 group-hover:text-cyan-600',
     sliderDot: 'bg-cyan-600',
     techTag: 'bg-cyan-100 text-cyan-600 border-cyan-200',
+    linkButton: 'bg-gradient-to-r from-cyan-600 to-blue-600 shadow-cyan-200/60 hover:shadow-cyan-300/70',
   },
   pink: {
     label: 'pink',
@@ -60,6 +63,7 @@ export const accentStyles: Record<WorkAccent, {
     arrowButton: 'text-pink-400 border-pink-200 group-hover:text-pink-600',
     sliderDot: 'bg-pink-500',
     techTag: 'bg-pink-100 text-pink-600 border-pink-200',
+    linkButton: 'bg-gradient-to-r from-pink-500 to-rose-500 shadow-pink-200/60 hover:shadow-pink-300/70',
   },
   indigo: {
     label: 'indigo',
@@ -72,6 +76,7 @@ export const accentStyles: Record<WorkAccent, {
     arrowButton: 'text-indigo-400 border-indigo-200 group-hover:text-indigo-600',
     sliderDot: 'bg-indigo-500',
     techTag: 'bg-indigo-100 text-indigo-600 border-indigo-200',
+    linkButton: 'bg-gradient-to-r from-indigo-600 to-blue-600 shadow-indigo-200/60 hover:shadow-indigo-300/70',
   },
   purple: {
     label: 'purple',
@@ -84,5 +89,6 @@ export const accentStyles: Record<WorkAccent, {
     arrowButton: 'text-purple-400 border-purple-200 group-hover:text-purple-600',
     sliderDot: 'bg-purple-500',
     techTag: 'bg-purple-50 text-purple-700 border-purple-200',
+    linkButton: 'bg-gradient-to-r from-purple-600 to-indigo-600 shadow-purple-200/60 hover:shadow-purple-300/70',
   },
 };
