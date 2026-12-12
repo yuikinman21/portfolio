@@ -12,6 +12,7 @@ import AnimatedBentoCard from './components/AnimatedBentoCard';
 import Label from './components/Label';
 import TechTag from './components/TechTag';
 import AutoScrollText from './components/AutoScrollText';
+import NewsTicker from './components/NewsTicker';
 import WorkCard from './components/works/WorkCard';
 import ShowMoreCard from './components/works/ShowMoreCard';
 import { works, featuredWorks, moreWorks } from './content/works';
@@ -229,6 +230,9 @@ export default function Home() {
           <ContactButton user="yuikinman21" domain="gmail.com" label="Contact" />
         </motion.div>
       </header>
+
+      {/* --- 最新の投稿（Zenn / Qiita / note）のテロップ --- */}
+      <NewsTicker />
 
       {/* --- Bento Grid Layout --- */}
       <main className="grid grid-cols-1 md:grid-cols-6 lg:grid-cols-4 gap-4 md:gap-6 auto-rows-[minmax(180px,auto)]">
