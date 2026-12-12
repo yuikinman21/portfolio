@@ -351,9 +351,10 @@ export default function Home() {
                     ${selectedSkill.url ? 'cursor-pointer hover:shadow-md hover:border-blue-300' : ''}`}
                 >
                   {/* アイコン（横並びでは左列を縦に占有する） */}
-                  <div className={`[grid-area:icon] self-start ${selectedSkill.color} bg-white shadow-sm border border-slate-100 flex items-center justify-center shrink-0
-                    w-9 h-9 text-xl rounded-lg @min-[16rem]:w-14 @min-[16rem]:h-14 @min-[16rem]:text-4xl @min-[16rem]:rounded-xl`}>
-                    <selectedSkill.icon />
+                  <div className={`[grid-area:icon] self-start bg-white shadow-sm border border-slate-100 flex items-center justify-center shrink-0
+                    w-9 h-9 rounded-lg @min-[16rem]:w-14 @min-[16rem]:h-14 @min-[16rem]:rounded-xl`}>
+                    {/* 名前は隣に出ているので、ロゴは装飾として読み上げない */}
+                    <Image src={selectedSkill.logo} alt="" width={36} height={36} unoptimized className="w-5 h-5 @min-[16rem]:w-9 @min-[16rem]:h-9" />
                   </div>
 
                   {/* 名前・カテゴリ・経験年数（経験年数は横並びのときだけここに出す） */}
@@ -400,7 +401,10 @@ export default function Home() {
             </AnimatePresence>
           </div>
 
-          {/* 無限スクロール領域 */}
+          {/* 無限スクロール領域
+              ロゴは loading="eager" で最初から読み込む。既定の遅延読み込みだと、カードの外に
+              はみ出して隠れているロゴはマーキーで流れてくるまで読み込まれず、空白のまま現れる。
+              19 個で合計約 240KB なので、先に読んでおいても負担は小さい。 */}
           <div className="mt-2 flex-1 flex flex-col justify-center gap-2 group-hover-pause mask-horizontal-fade min-h-0 py-2">
             {/* 上段：LANGUAGE & FRAMEWORKS */}
             <div className="w-full">
@@ -411,7 +415,7 @@ export default function Home() {
                     onClick={() => handleSkillClick(skill)}
                     className="w-12 h-12 flex items-center justify-center rounded-xl hover:bg-white hover:shadow-md transition-all duration-300 shrink-0 cursor-pointer group/icon"
                   >
-                    <div className={`text-2xl ${skill.color} transition-transform duration-300 group-hover/icon:scale-125`}><skill.icon /></div>
+                    <Image src={skill.logo} alt={skill.name} width={24} height={24} unoptimized loading="eager" className="w-6 h-6 transition-transform duration-300 group-hover/icon:scale-125" />
                   </div>
                 ))}
               </div>
@@ -426,7 +430,7 @@ export default function Home() {
                     onClick={() => handleSkillClick(skill)}
                     className="w-12 h-12 flex items-center justify-center rounded-xl hover:bg-white hover:shadow-md transition-all duration-300 shrink-0 cursor-pointer group/icon"
                   >
-                    <div className={`text-2xl ${skill.color} transition-transform duration-300 group-hover/icon:scale-125`}><skill.icon /></div>
+                    <Image src={skill.logo} alt={skill.name} width={24} height={24} unoptimized loading="eager" className="w-6 h-6 transition-transform duration-300 group-hover/icon:scale-125" />
                   </div>
                 ))}
               </div>
