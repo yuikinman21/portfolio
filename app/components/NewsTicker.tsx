@@ -89,16 +89,20 @@ export default function NewsTicker() {
       onFocus={() => setHovered(true)}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setHovered(false); }}
       // ヘッダーとひと続きに見せるため、親の space-y-10 より詰める。
+      // スマホ幅（sm 未満）は 1 行だとタイトルが数文字しか入らないので、2 段のカードにする:
+      //   上の段 … 投稿先・日付（左）と件数・矢印（右） / 下の段 … タイトル（2 行まで）
+      //   「LATEST」の見出しは幅を取るので出さない。
+      // sm 以上は従来どおり 1 行の帯。
       // ホバー中（＝自動切り替えが止まっている間）は、他のボックスと同じく枠をテーマ色にし、内側に 2px の縁を重ねる（.bento-card::after に相当）
-      className="-mt-6 flex h-12 items-center gap-3 rounded-full border border-gray-100 bg-white pl-4 pr-1.5 shadow-xs transition-[border-color,box-shadow] duration-300 hover:border-[rgba(99,102,241,0.35)] hover:shadow-[inset_0_0_0_2px_rgba(99,102,241,0.18),0_1px_2px_0_rgba(0,0,0,0.05)] focus-within:border-[rgba(99,102,241,0.35)] focus-within:shadow-[inset_0_0_0_2px_rgba(99,102,241,0.18),0_1px_2px_0_rgba(0,0,0,0.05)]"
+      className="-mt-6 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-2xl border border-gray-100 bg-white pl-4 pr-1.5 pt-1.5 pb-2.5 shadow-xs sm:flex sm:h-12 sm:rounded-full sm:py-0 transition-[border-color,box-shadow] duration-300 hover:border-[rgba(99,102,241,0.35)] hover:shadow-[inset_0_0_0_2px_rgba(99,102,241,0.18),0_1px_2px_0_rgba(0,0,0,0.05)] focus-within:border-[rgba(99,102,241,0.35)] focus-within:shadow-[inset_0_0_0_2px_rgba(99,102,241,0.18),0_1px_2px_0_rgba(0,0,0,0.05)]"
     >
-      <p className="flex shrink-0 items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-widest text-indigo-600">
+      <p className="hidden shrink-0 items-center gap-2 sm:flex font-mono text-[10px] font-bold uppercase tracking-widest text-indigo-600">
         <span className="h-1.5 w-1.5 rounded-full bg-indigo-500 animate-pulse" aria-hidden />
         Latest
       </p>
-      <span className="h-4 w-px shrink-0 bg-slate-200" aria-hidden />
+      <span className="hidden h-4 w-px shrink-0 bg-slate-200 sm:block" aria-hidden />
 
-      <div className="relative h-full min-w-0 flex-1 overflow-hidden">
+      <div className="relative col-start-1 row-start-1 h-[5rem] min-w-0 overflow-hidden sm:h-full sm:flex-1">
         <AnimatePresence mode="wait" initial={false} custom={direction}>
           {item ? (
             <motion.a
@@ -113,10 +117,16 @@ export default function NewsTicker() {
               animate="center"
               exit="exit"
               transition={{ duration: 0.3, ease: 'easeOut' }}
-              className="group/news absolute inset-0 flex items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-indigo-500"
+              className="group/news absolute inset-0 flex flex-col items-start justify-start gap-1.5 pt-2 rounded-md sm:pt-0 sm:flex-row sm:items-center sm:gap-2.5 focus-visible:outline-2 focus-visible:outline-indigo-500"
             >
-              <SourceBadge source={item.source} />
-              <span className="min-w-0 truncate text-sm font-bold text-slate-700 transition-colors group-hover/news:text-indigo-600">
+              <span className="flex shrink-0 items-center gap-2">
+                <SourceBadge source={item.source} />
+                <time dateTime={item.publishedAt} className="font-mono text-[10px] text-slate-400 sm:hidden">
+                  {formatDate(item.publishedAt)}
+                </time>
+              </span>
+              {/* スマホ幅は 2 行まで折り返し、sm 以上は 1 行で切る */}
+              <span className="min-w-0 overflow-hidden text-sm font-bold leading-snug text-slate-700 [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] sm:block sm:truncate transition-colors group-hover/news:text-indigo-600">
                 {item.title}
               </span>
               <time dateTime={item.publishedAt} className="hidden shrink-0 font-mono text-[10px] text-slate-400 sm:inline">
@@ -134,8 +144,8 @@ export default function NewsTicker() {
       </div>
 
       {count > 1 && (
-        <div className="flex shrink-0 items-center">
-          <span className="mr-1 hidden font-mono text-[10px] text-slate-400 sm:inline" aria-live="off">
+        <div className="col-start-2 row-start-1 flex shrink-0 items-center self-start sm:self-auto">
+          <span className="mr-1 font-mono text-[10px] text-slate-400" aria-live="off">
             {index + 1}/{count}
           </span>
           <StepButton label="前の投稿" onClick={() => step(-1)} d="M15 19l-7-7 7-7" />
