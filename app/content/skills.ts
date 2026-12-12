@@ -13,7 +13,7 @@ export type Skill = {
   name: string;
   /**
    * フルカラーのロゴ（public/icons/ の SVG）。devicon 2.18.0（MIT）の *-original.svg を
-   * そのまま置いている（ライセンス文は public/icons/LICENSE）。差し替えるときも同じ場所に同じ名前で置けばよい。
+   * そのまま置いている（ライセンス文は public/icons/LICENSE.txt）。差し替えるときも同じ場所に同じ名前で置けばよい。
    */
   logo: string;
   exp: string;

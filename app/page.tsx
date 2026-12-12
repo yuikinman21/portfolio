@@ -589,7 +589,11 @@ export default function Home() {
       <footer className="py-12 text-center">
         <p className="text-slate-400 text-xs font-mono">
           &copy; {new Date().getFullYear()} MAKINO YUIKI. All rights reserved. <br/>
-          Built with Next.js, Tailwind CSS & React Three Fiber.
+          Built with Next.js, Tailwind CSS & React Three Fiber. <br/>
+          {/* 技術スタックのロゴ（public/icons/）は devicon の SVG を使っている */}
+          Tech icons by{' '}
+          <a href="https://github.com/devicons/devicon" target="_blank" rel="noopener noreferrer" className="underline decoration-slate-300 underline-offset-2 hover:text-slate-600 transition-colors">devicon</a>
+          {' '}(<a href="/icons/LICENSE.txt" target="_blank" rel="noopener noreferrer" className="underline decoration-slate-300 underline-offset-2 hover:text-slate-600 transition-colors">MIT License</a>)
         </p>
       </footer>
     </div>
