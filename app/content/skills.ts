@@ -43,13 +43,15 @@ export const skills: Skill[] = [
   { name: "Docker", logo: "/icons/docker.svg", exp: "1年", level: 3, category: "TOOLS", description: "Home OSの実験用に複数のコンテナを立ち上げてます！", url: "https://www.docker.com/" },
   { name: "GitHub", logo: "/icons/github.svg", exp: "1年", level: 3, category: "TOOLS", description: "バージョン管理や、チーム開発で活用しています！", url: "https://github.com/" },
   { name: "Vercel", logo: "/icons/vercel.svg", exp: "1年", level: 3, category: "TOOLS", description: "GitHubのレポジトリをデプロイするのに使用しています！", url: "https://vercel.com/" },
-  { name: "Cloudflare", logo: "/icons/cloudflare.svg", exp: "1年未満", level: 2, category: "TOOLS", description: "Workers / D1 / R2 で迷子・落とし物サイトを構築しています！", url: "https://www.cloudflare.com/" },
+  { name: "Cloudflare", logo: "/icons/cloudflare.svg", exp: "1年", level: 2, category: "TOOLS", description: "Workers / D1 / R2 で迷子・落とし物サイトを構築しています！", url: "https://www.cloudflare.com/" },
   { name: "Google Cloud", logo: "/icons/googlecloud.svg", exp: "1年", level: 2, category: "TOOLS", description: "バックエンド開発でインフラとして使用しています！", url: "https://cloud.google.com/" },
   { name: "Linux", logo: "/icons/linux.svg", exp: "1年", level: 2, category: "TOOLS", description: "Home OSのサーバー(Ubuntu)などで常用しています！", url: "https://www.kernel.org/" },
-  { name: "PostgreSQL", logo: "/icons/postgresql.svg", exp: "1年未満", level: 2, category: "TOOLS", description: "バックエンド開発でデータベースとして使用しています！", url: "https://www.postgresql.org/" },
+  { name: "PostgreSQL", logo: "/icons/postgresql.svg", exp: "1年", level: 2, category: "TOOLS", description: "バックエンド開発でデータベースとして使用しています！", url: "https://www.postgresql.org/" },
 
   // --- CREATIVE ---
   { name: "Blender", logo: "/icons/blender.svg", exp: "4年", level: 3, category: "CREATIVE", description: "標準的なモデル作成のほか、バイト先で教えたりもしています。", url: "https://www.blender.org/" },
+  // ロゴは public/icons/figma.svg（devicon ではなく、公式ロゴの形を SVG で書き起こしたもの）
+  { name: "Figma", logo: "/icons/figma.svg", exp: "1年", level: 2, category: "CREATIVE", description: "UI のデザインや画面の構成を共有するときに使っています！", url: "https://www.figma.com/" },
   { name: "GIMP", logo: "/icons/gimp.svg", exp: "3年", level: 2, category: "CREATIVE", description: "画像編集をするときに使っています！", url: "https://www.gimp.org/" },
 ];
 
@@ -57,3 +59,23 @@ export const skills: Skill[] = [
 export const topRowSkills = skills.filter((s) => s.category === 'LANGUAGE' || s.category === 'FRAMEWORK');
 /** マーキー下段: 使う技術 */
 export const bottomRowSkills = skills.filter((s) => s.category === 'TOOLS' || s.category === 'CREATIVE');
+
+/** 分類の見出し（広げた技術スタックで、分類ごとにまとめるときの順と説明） */
+export const skillCategories: { id: SkillCategory; label: string; note: string }[] = [
+  { id: 'LANGUAGE', label: 'Language', note: '書く言語' },
+  { id: 'FRAMEWORK', label: 'Framework', note: '組み立てる土台' },
+  { id: 'TOOLS', label: 'Tools', note: '動かす・届ける道具' },
+  { id: 'CREATIVE', label: 'Creative', note: 'つくる道具' },
+];
+
+/**
+ * いま力を入れている分野（CURRENT FOCUS）。閉じた技術スタックのボックスの下端にだけ出す。
+ * 点と枠の色は Tailwind が拾えるよう、クラス名をそのまま書く。
+ */
+export const focusAreas: { label: string; dot: string; hover: string; pulse?: boolean }[] = [
+  { label: 'Security', dot: 'bg-emerald-500', hover: 'hover:border-emerald-300' },
+  { label: 'DB', dot: 'bg-blue-500', hover: 'hover:border-blue-300' },
+  { label: 'Web Application', dot: 'bg-indigo-500', hover: 'hover:border-indigo-300' },
+  { label: '3D Modeling', dot: 'bg-orange-500', hover: 'hover:border-orange-300' },
+  { label: 'IoT', dot: 'bg-cyan-500', hover: 'hover:border-cyan-300', pulse: true },
+];

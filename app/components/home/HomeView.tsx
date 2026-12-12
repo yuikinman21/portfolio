@@ -2,35 +2,29 @@
 
 import Image from "next/image";
 import dynamic from 'next/dynamic';
-import { useState, useEffect, useRef, useMemo, MouseEvent } from 'react';
+import { useState, useEffect, useRef, ViewTransition } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 // アニメーション用ライブラリ
-import { motion, useMotionTemplate, useMotionValue, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { ReactNode } from 'react';
-import Modal from './components/Modal';
-import ContributionGraph from './components/ContributionGraph';
-import AnimatedBentoCard from './components/AnimatedBentoCard';
-import Label from './components/Label';
-import TechTag from './components/TechTag';
-import AutoScrollText from './components/AutoScrollText';
-import NewsTicker from './components/NewsTicker';
-import TimelineDrum from './components/TimelineDrum';
-import WorkCard from './components/works/WorkCard';
-import ShowMoreCard from './components/works/ShowMoreCard';
-import { works, featuredWorks, moreWorks } from './content/works';
-import { skills, topRowSkills, bottomRowSkills, type Skill } from './content/skills';
-import { workDetails } from './components/works';
-import { cubicBezier, COLLAPSE_EASE, COLLAPSE_MS } from './lib/easing';
-
-/** 展開セクションの下に空ける余白(px)。root の space-y-10 と揃えている。 */
-const MORE_SECTION_GAP = 40;
+import ContributionGraph from '../ContributionGraph';
+import AnimatedBentoCard from '../AnimatedBentoCard';
+import Label from '../Label';
+import AutoScrollText from '../AutoScrollText';
+import NewsTicker from '../NewsTicker';
+import TimelineDrum from '../TimelineDrum';
+import ProjectsBox from './ProjectsBox';
+import ExperienceFull from './ExperienceFull';
+import TechFull from './TechFull';
+import { ExpandLink } from './BoxControls';
+import { parseSection, sectionPath, type Section } from './sections';
+import { skills, topRowSkills, bottomRowSkills, focusAreas, type Skill } from '@/app/content/skills';
 import { FaGithub, FaEnvelope } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
 import { SiZenn, SiQiita, SiNote } from 'react-icons/si';
 
-
-
 // 3Dコンポーネントを動的インポート（SSR無効化）
-const ModelViewer = dynamic(() => import('./components/ModelViewer'), { 
+const ModelViewer = dynamic(() => import('../ModelViewer'), {
   ssr: false,
   loading: () => (
     <div className="w-full h-full flex items-center justify-center text-slate-300 bg-slate-900">
@@ -85,13 +79,79 @@ function ScrambleText({ text, className }: { text: string; className?: string })
   );
 }
 
-// --- スポットライト付きBentoカード ---
-// マウス位置に合わせて光るエフェクトを追加
+/**
+ * トップの Bento（app/(home)/layout.tsx から表示する）。
+ *
+ * ボックスを押すとモーダルではなく、そのボックスがその場で広がり（PC では実務・開発経験と技術スタックは 2 列分、
+ * プロジェクトは横幅いっぱい）、まわりのボックスを押しのける。
+ * - 広げているボックスは URL で決まる（/experience、/skills、/projects、/projects/[slug]）。ページは分かれていても、
+ *   このコンポーネントはレイアウトに置いてあるので作り直されず、並びだけが変わる。
+ * - 押しのけたあとの並びは globals.css の .home-grid[data-open] で決める（PC・タブレット）。スマホは 1 列のまま、
+ *   広がったボックスが下のボックスを押し下げる。
+ * - 位置と大きさの変化は、各ボックスを包む <ViewTransition> がつなぐ。ページ遷移は React の Transition なので、
+ *   ブラウザの View Transitions API で前後の見た目が補間される（未対応のブラウザでは即座に切り替わる）。
+ */
+export default function HomeView() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const reduceMotion = useReducedMotion();
+  const { open, slug } = parseSection(pathname);
 
-export default function Home() {
-  const [selectedProject, setSelectedProject] = useState<string | null>(null);
+  // 広げたボックスを画面に入れ、見出しへフォーカスを移す。閉じたら、広げるときに押したリンクへ戻す。
+  // 直接 URL を開いたときは、動きなしでそのボックスまでスクロールする。
+  const mounted = useRef(false);
+  const prevOpen = useRef<Section | null>(null);
+  useEffect(() => {
+    const first = !mounted.current;
+    mounted.current = true;
+    const before = prevOpen.current;
+    prevOpen.current = open;
+    if (open) {
+      const box = document.getElementById(`box-${open}`);
+      const heading = document.getElementById(`${open}-heading`);
+      const reveal = () => {
+        if (!box) return;
+        const top = box.getBoundingClientRect().top;
+        // 上端が画面の上 4 割に見えていれば、スクロールしない（読んでいる位置を動かさない）
+        if (first || top < 0 || top > window.innerHeight * 0.4) {
+          box.scrollIntoView({ block: 'start', behavior: first || reduceMotion ? 'auto' : 'smooth' });
+        }
+        heading?.focus({ preventScroll: true });
+      };
+      if (first) {
+        reveal();
+        return;
+      }
+      // 広がる動き（約 0.45 秒）が終わってから合わせる
+      const timer = setTimeout(reveal, reduceMotion ? 0 : 480);
+      return () => clearTimeout(timer);
+    }
+    if (before) document.getElementById(`open-${before}`)?.focus({ preventScroll: true });
+  }, [open, slug, reduceMotion]);
 
-  const [hoveredSkill, setHoveredSkill] = useState<any>(null);
+  // ボックスの余白を押すと、そのボックスを広げる（別のボックスを広げていても、そのまま切り替わる）。
+  // 中の部品（リンク・ボタン・ドラム・技術アイコンなど）を押したときは、その部品の操作だけにする。
+  // 文字を選択しようとしてドラッグしたときも広げない。
+  const expandOnClick = (section: Section) => (e: React.MouseEvent) => {
+    if (open === section) return;
+    const t = e.target;
+    if (t instanceof Element && t.closest('a, button, input, select, textarea, label, [role="listbox"], [data-no-expand]')) return;
+    if (window.getSelection()?.toString()) return;
+    router.push(sectionPath(section), { scroll: false });
+  };
+
+  // Esc で閉じる（作品の詳細なら一覧へ戻る）
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      const t = e.target;
+      if (t instanceof Element && t.closest('input, textarea, select, [contenteditable="true"]')) return;
+      router.push(open === 'projects' && slug ? sectionPath('projects') : '/', { scroll: false });
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, slug, router]);
 
   const [selectedSkill, setSelectedSkill] = useState<Skill | null>(null);
   const [lastInteraction, setLastInteraction] = useState<number>(0);
@@ -121,60 +181,6 @@ export default function Home() {
   const handleSkillClick = (skill: Skill) => {
     setSelectedSkill(skill);
     setLastInteraction(Date.now());
-  };
-
-  // 作品モーダルの開閉のみを page が持つ。スライダー・タブの状態は
-  // 各詳細コンポーネント（app/components/works/）が自分で持ち、モーダルを閉じると
-  // アンマウントされて初期状態に戻る。
-
-  // 「もっと見る」の展開状態。別ページへ遷移せず同じ画面で開くため、
-  // スクロール位置もブラウザの戻る操作も壊れない。
-  const [worksExpanded, setWorksExpanded] = useState(false);
-  // 高さアニメーション中だけ overflow を切る（終わったらカードの影を出す）
-  const [moreClipped, setMoreClipped] = useState(true);
-  const moreSectionRef = useRef<HTMLElement>(null);
-  const scrollRafRef = useRef<number | null>(null);
-  const collapseEase = useMemo(() => cubicBezier(...COLLAPSE_EASE), []);
-
-  /**
-   * ページ下部にいるときに閉じると、文書が短くなってブラウザがスクロール位置を
-   * 毎フレーム強制的に切り詰める（クランプ）。これが高さアニメーションと競合して
-   * カクつく原因なので、クランプが働く前に同じ曲線で自前にスクロールを動かす。
-   * 高さと同一の曲線・同一の時間を使うため、こちらの位置は常にクランプ上限以下に保たれる。
-   */
-  const smoothScrollUp = (distance: number) => {
-    if (scrollRafRef.current !== null) cancelAnimationFrame(scrollRafRef.current);
-    const start = window.scrollY;
-    const t0 = performance.now();
-    const step = () => {
-      const t = Math.min(1, (performance.now() - t0) / COLLAPSE_MS);
-      window.scrollTo(0, start - distance * collapseEase(t));
-      scrollRafRef.current = t < 1 ? requestAnimationFrame(step) : null;
-    };
-    scrollRafRef.current = requestAnimationFrame(step);
-  };
-
-  const toggleWorks = () => {
-    // 高さが動き出す前に必ずクリップしておく。onAnimationStart に任せると
-    // 再描画が 1 フレーム遅れ、畳み始めに中身がはみ出して見える。
-    setMoreClipped(true);
-
-    if (worksExpanded) {
-      // 閉じると文書が section の高さぶん縮む。現在位置がその新しい下端を
-      // 超えている分だけ、クランプに先回りして自前でスクロールを上げる。
-      const section = moreSectionRef.current;
-      if (section) {
-        // space-y-10 は margin-bottom として効くため、余白ぶんも文書から消える
-        const cs = getComputedStyle(section);
-        const removed =
-          section.offsetHeight + parseFloat(cs.marginTop || '0') + parseFloat(cs.marginBottom || '0');
-        const overshoot =
-          window.scrollY + window.innerHeight - (document.documentElement.scrollHeight - removed);
-        if (overshoot > 0) smoothScrollUp(Math.min(overshoot, window.scrollY));
-      }
-    }
-
-    setWorksExpanded((prev) => !prev);
   };
 
   return (
@@ -222,11 +228,11 @@ export default function Home() {
           transition={{ delay: 0.2 }}
           className="flex flex-wrap items-center justify-end gap-2"
         >
-          <SocialButton href="https://github.com/yuikinman21" label="GitHub" icon={<FaGithub />} />
-          <SocialButton href="https://x.com/yuikinman21" label="X" icon={<FaXTwitter />} />
-          <SocialButton href="https://zenn.dev/yuikinman21" label="Zenn" icon={<SiZenn />} />
-          <SocialButton href="https://qiita.com/yuikinman21" label="Qiita" icon={<SiQiita />} />
-          <SocialButton href="https://note.com/yuikinman21" label="Note" icon={<SiNote />} />
+          <SocialButton href="https://github.com/yuikinman21" label="GitHub" icon={<FaGithub />} hover="hover:text-[#181717] hover:border-[#181717]/40 hover:bg-[#181717]/5" />
+          <SocialButton href="https://x.com/yuikinman21" label="X" icon={<FaXTwitter />} hover="hover:text-black hover:border-black/40 hover:bg-black/5" />
+          <SocialButton href="https://zenn.dev/yuikinman21" label="Zenn" icon={<SiZenn />} hover="hover:text-[#3EA8FF] hover:border-[#3EA8FF]/50 hover:bg-[#3EA8FF]/10" />
+          <SocialButton href="https://qiita.com/yuikinman21" label="Qiita" icon={<SiQiita />} hover="hover:text-[#55C500] hover:border-[#55C500]/50 hover:bg-[#55C500]/10" />
+          <SocialButton href="https://note.com/yuikinman21" label="Note" icon={<SiNote />} hover="hover:text-[#41C9B4] hover:border-[#41C9B4]/50 hover:bg-[#41C9B4]/10" />
           <ContactButton user="yuikinman21" domain="gmail.com" label="Contact" />
         </motion.div>
       </header>
@@ -234,12 +240,15 @@ export default function Home() {
       {/* --- 最新の投稿（Zenn / Qiita / note）のテロップ --- */}
       <NewsTicker />
 
-      {/* --- Bento Grid Layout --- */}
-      <main className="grid grid-cols-1 md:grid-cols-6 lg:grid-cols-4 gap-4 md:gap-6 auto-rows-[minmax(180px,auto)]">
-        
+      {/* --- Bento Grid Layout ---
+          overflow-anchor: none … ボックスの大きさが変わったときに、ブラウザがスクロール位置を自動で補正して画面が跳ねるのを防ぐ */}
+      <main
+        className="home-grid grid grid-cols-1 md:grid-cols-6 lg:grid-cols-4 gap-4 md:gap-6 auto-rows-[minmax(180px,auto)] [overflow-anchor:none]"
+        data-open={open ?? undefined}
+      >
         {/* 1. Profile Image Card */}
-        <AnimatedBentoCard delay={0.1} accent="indigo" className="md:col-span-3 lg:col-span-2 md:row-span-2 min-h-[350px] flex flex-col items-center justify-center p-8 bg-gradient-to-b from-slate-50 to-white group relative overflow-hidden">
-          <div className="absolute top-0 inset-x-0 h-32 bg-gradient-to-b from-indigo-50/50 to-transparent pointer-events-none" />
+        <ViewTransition default="box">
+        <AnimatedBentoCard delay={0.1} accent="indigo" className="area-prof min-h-[350px] flex flex-col items-center justify-center p-8 group relative overflow-hidden">
           
           <div
             className="relative z-10 w-56 h-56 md:w-64 md:h-64 shadow-2xl shadow-indigo-100 rounded-full overflow-hidden border-[6px] border-white transition-transform duration-500 group-hover:scale-105 group-hover:rotate-2 mx-auto"
@@ -260,9 +269,11 @@ export default function Home() {
             </p>
           </div>
         </AnimatedBentoCard>
+        </ViewTransition>
 
         {/* 2. About Me */}
-        <AnimatedBentoCard delay={0.2} accent="indigo" className="md:col-span-3 lg:col-span-2 p-8 flex flex-col justify-center">
+        <ViewTransition default="box">
+        <AnimatedBentoCard delay={0.2} accent="indigo" className="area-about p-8 flex flex-col justify-center">
           <Label text="01. WHO AM I" color="indigo" />
           <h3 className="text-xl font-bold text-slate-800 leading-snug">
             様々なことに挑戦中の<span className="text-indigo-600">大学生</span>です！
@@ -271,12 +282,14 @@ export default function Home() {
             フロントエンドからバックエンド、セキュリティからスマートホームに関する研究など幅広く挑戦中。<br/>
             新しい技術が大好きで、大阪関西万博にはボランティア活動のほか、来場者として合計30回会場に足を運びました。<br />
             将来的にはシステム開発に関する仕事に携わりたいと考えています。<br />
-            現在は、本大学の情報基盤課学生スタッフTryAngleおよび大学発ベンチャー企業のバックエンドエンジニアとして勤務しながら、幅広く学び続けています。
+            現在は、本大学の情報戦略部学生スタッフおよび大学発ベンチャー企業のバックエンドエンジニアとして勤務しながら、幅広く学び続けています。
           </p>
         </AnimatedBentoCard>
+        </ViewTransition>
 
         {/* 3. 3D Showcase (02. 3D WORKS) */}
-        <AnimatedBentoCard delay={0.3} accent="purple" className="md:col-span-3 lg:col-span-2 md:row-span-2 min-h-[420px] md:min-h-[300px] relative group bg-slate-900 overflow-hidden border-slate-800">
+        <ViewTransition default="box">
+        <AnimatedBentoCard delay={0.3} accent="purple" className="area-d3 min-h-[420px] md:min-h-[300px] relative group bg-slate-900 overflow-hidden border-slate-800">
           <div className="absolute top-6 left-6 z-20 pointer-events-none">
             <Label text="02. 3D WORKS" color="purple" />
             <p className="text-slate-400 text-xs mt-1">Interactive 3D Demo with React Three Fiber</p>
@@ -292,25 +305,59 @@ export default function Home() {
              </span> */}
           </div>
         </AnimatedBentoCard>
+        </ViewTransition>
 
-        {/* 4. Timeline (History & Status) */}
-        <AnimatedBentoCard delay={0.4} accent="green" className="md:col-span-3 lg:col-span-1 p-6 flex flex-col group h-full min-h-[400px]">
-          <Label text="03. TIMELINE" color="green" />
-          <TimelineDrum />
-        </AnimatedBentoCard>
-        
+        {/* 4. Experience（実務・開発経験。押すと 2 列分に広がり、全件の詳細を読める）
+            技術スタックを広げているとき（PC）は 2 列分の横長になり、ドラムと詳細が横に並んで背が低くなるので、最低の高さを外す */}
+        <ViewTransition default="box">
+          <AnimatedBentoCard
+            id="box-experience"
+            delay={0.4}
+            accent="green"
+            onClick={expandOnClick('experience')}
+            className={`area-exp scroll-mt-6 p-6 flex flex-col group h-full ${open === 'experience' ? 'md:p-8' : `min-h-[400px] cursor-pointer ${open === 'skills' ? 'lg:min-h-0' : ''}`}`}
+          >
+            {open === 'experience' ? (
+              <ExperienceFull />
+            ) : (
+              <>
+                <div className="flex items-start justify-between gap-2">
+                  <Label text="03. EXPERIENCE" color="green" />
+                  <ExpandLink href={sectionPath('experience')} id="open-experience" label="実務・開発経験を広げる" />
+                </div>
+                <TimelineDrum />
+              </>
+            )}
+          </AnimatedBentoCard>
+        </ViewTransition>
 
-        {/* 5. Tech Stack & Focus */}
-        <AnimatedBentoCard delay={0.5} accent="blue" className="md:col-span-6 lg:col-span-1 p-6 flex flex-col bg-white overflow-hidden h-full">
-          <Label text="04. TECH STACK & FOCUS" color="blue" />
+        {/* 5. Tech Stack & Focus（押すと 2 列分に広がり、全技術を分類ごとに読める） */}
+        <ViewTransition default="box">
+        <AnimatedBentoCard
+          id="box-skills"
+          delay={0.5}
+          accent="blue"
+          onClick={expandOnClick('skills')}
+          className={`area-tech scroll-mt-6 p-6 flex flex-col bg-white overflow-hidden h-full ${open === 'skills' ? 'md:p-8' : 'cursor-pointer'}`}
+        >
+          {open === 'skills' ? (
+            <TechFull />
+          ) : (
+          <>
+          <div className="flex items-start justify-between gap-2">
+            <Label text="04. TECH STACK & FOCUS" color="blue" />
+            <ExpandLink href={sectionPath('skills')} id="open-skills" label="技術スタックを広げる" />
+          </div>
 
           {/* インライン詳細情報エリア
               技術スタック欄は PC では 4 列中の 1 列しかなく、画面幅ではなくボックス自身の幅で
               組み方を切り替える（コンテナクエリ）。詳細パネルが 16rem(256px) 以上なら
               アイコンを左に置く横並び、未満ならアイコンと名前を 1 行にまとめた縦並びにする。
               縦並びで 1 行に収まらない名前と説明文は AutoScrollText で自動的に横へ流す。 */}
-          <div className="@container mt-5 h-[140px] relative shrink-0">
-            <AnimatePresence mode="wait">
+          <div className="@container mt-5 h-[140px] relative shrink-0" data-no-expand>
+            {/* 消えるのを待たずに重ねて切り替える（mode="wait" にしない）。待つ設定だと、アイコンを続けて押したとき
+                途中の技術が残って、押した技術と詳細が食い違うことがある。詳細は絶対配置なので重なっても位置はずれない。 */}
+            <AnimatePresence>
               {selectedSkill && (
                 <motion.div
                   key={selectedSkill.name}
@@ -381,7 +428,7 @@ export default function Home() {
               ロゴは loading="eager" で最初から読み込む。既定の遅延読み込みだと、カードの外に
               はみ出して隠れているロゴはマーキーで流れてくるまで読み込まれず、空白のまま現れる。
               19 個で合計約 240KB なので、先に読んでおいても負担は小さい。 */}
-          <div className="mt-2 flex-1 flex flex-col justify-center gap-2 group-hover-pause mask-horizontal-fade min-h-0 py-2">
+          <div className="mt-2 flex-1 flex flex-col justify-center gap-2 group-hover-pause mask-horizontal-fade min-h-0 py-2" data-no-expand>
             {/* 上段：LANGUAGE & FRAMEWORKS */}
             <div className="w-full">
               <div className="animate-scroll-left flex gap-4 px-2">
@@ -389,7 +436,7 @@ export default function Home() {
                   <div
                     key={`lang-${idx}`}
                     onClick={() => handleSkillClick(skill)}
-                    className="w-12 h-12 flex items-center justify-center rounded-xl hover:bg-white hover:shadow-md transition-all duration-300 shrink-0 cursor-pointer group/icon"
+                    className="w-12 h-12 flex items-center justify-center rounded-xl bg-white border border-slate-100 shadow-sm hover:border-blue-200 hover:shadow-md transition-all duration-300 shrink-0 cursor-pointer group/icon"
                   >
                     <Image src={skill.logo} alt={skill.name} width={24} height={24} unoptimized loading="eager" className="w-6 h-6 transition-transform duration-300 group-hover/icon:scale-125" />
                   </div>
@@ -404,7 +451,7 @@ export default function Home() {
                   <div
                     key={`tool-${idx}`}
                     onClick={() => handleSkillClick(skill)}
-                    className="w-12 h-12 flex items-center justify-center rounded-xl hover:bg-white hover:shadow-md transition-all duration-300 shrink-0 cursor-pointer group/icon"
+                    className="w-12 h-12 flex items-center justify-center rounded-xl bg-white border border-slate-100 shadow-sm hover:border-blue-200 hover:shadow-md transition-all duration-300 shrink-0 cursor-pointer group/icon"
                   >
                     <Image src={skill.logo} alt={skill.name} width={24} height={24} unoptimized loading="eager" className="w-6 h-6 transition-transform duration-300 group-hover/icon:scale-125" />
                   </div>
@@ -420,106 +467,42 @@ export default function Home() {
               <div className="flex-1 h-px bg-slate-100"></div>
             </div>
             <div className="flex flex-wrap gap-2">
-              <div className="flex items-center gap-1.5 px-2.5 py-1 bg-white border border-slate-200 rounded-md text-[10px] font-bold text-slate-600 hover:border-emerald-300 hover:shadow-sm transition-all cursor-default">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-sm"></span> SC
-              </div>
-              <div className="flex items-center gap-1.5 px-2.5 py-1 bg-white border border-slate-200 rounded-md text-[10px] font-bold text-slate-600 hover:border-blue-300 hover:shadow-sm transition-all cursor-default">
-                <span className="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-sm"></span> DB
-              </div>
-              <div className="flex items-center gap-1.5 px-2.5 py-1 bg-white border border-slate-200 rounded-md text-[10px] font-bold text-slate-600 hover:border-indigo-300 hover:shadow-sm transition-all cursor-default">
-                <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 shadow-sm"></span> Web Application
-              </div>
-              <div className="flex items-center gap-1.5 px-2.5 py-1 bg-white border border-slate-200 rounded-md text-[10px] font-bold text-slate-600 hover:border-orange-300 hover:shadow-sm transition-all cursor-default">
-                <span className="w-1.5 h-1.5 rounded-full bg-orange-500 shadow-sm"></span> 3D Modeling
-              </div>
-              <div className="flex items-center gap-1.5 px-2.5 py-1 bg-white border border-slate-200 rounded-md text-[10px] font-bold text-slate-600 hover:border-cyan-300 hover:shadow-sm transition-all cursor-default">
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-500 shadow-sm animate-pulse"></span> IoT
-              </div>
-            </div>
-          </div>
-          
-        </AnimatedBentoCard>
-
-        {/* 作品カード: works.ts のメタデータから描画する。追加は works.ts への 1 エントリで完結。
-            featured の作品を常時表示し、残りは「もっと見る」で同じ画面に展開する。 */}
-        {featuredWorks.map((work, i) => (
-          <WorkCard key={work.slug} work={work} onOpen={setSelectedProject} delay={0.6 + i * 0.1} />
-        ))}
-
-      </main>
-
-      {/* トグルは展開セクションより「上」に置く。下に置くと、閉じたときに
-          セクションの高さぶんトグル自身が上へ飛び、スクロール補正と高さアニメが
-          競合して視点がずれる。上に置けばトグルは一切動かない。
-          Bento の最小行高(180px)を受けないよう、グリッドの外に出している。 */}
-      {moreWorks.length > 0 && (
-        <ShowMoreCard
-          expanded={worksExpanded}
-          hiddenCount={moreWorks.length}
-          onToggle={toggleWorks}
-          delay={0.85}
-          className="w-full"
-        />
-      )}
-
-      {/* 展開分は本体グリッドの外に独立したセクションとして置き、高さを補間する。
-          グリッド内に直接差し込むと、行が一瞬で増えて下のカードが飛ぶ・重なるため。 */}
-      <AnimatePresence initial={false}>
-        {worksExpanded && (
-          <motion.section
-            key="more-works"
-            ref={moreSectionRef}
-            style={{ overflow: moreClipped ? 'hidden' : 'visible' }}
-            // space-y-10 由来の margin も一緒に補間する。これをしないと
-            // unmount の瞬間に 40px が消えて最後だけ段差になる。
-            initial={{ height: 0, opacity: 0, marginBottom: 0 }}
-            animate={{
-              height: 'auto',
-              opacity: 1,
-              marginBottom: MORE_SECTION_GAP,
-              transition: {
-                height: { type: 'spring', stiffness: 190, damping: 30, mass: 0.9 },
-                marginBottom: { type: 'spring', stiffness: 190, damping: 30, mass: 0.9 },
-                opacity: { duration: 0.25 },
-              },
-            }}
-            // 閉じるときはばねの尾を引かせず、短いイージングで畳む
-            exit={{
-              height: 0,
-              opacity: 0,
-              marginBottom: 0,
-              transition: {
-                height: { duration: COLLAPSE_MS / 1000, ease: COLLAPSE_EASE },
-                marginBottom: { duration: COLLAPSE_MS / 1000, ease: COLLAPSE_EASE },
-                opacity: { duration: 0.18, ease: 'easeIn' },
-              },
-            }}
-            onAnimationComplete={() => setMoreClipped(false)}
-          >
-            <div className="grid grid-cols-1 md:grid-cols-6 lg:grid-cols-4 gap-4 md:gap-6 auto-rows-[minmax(180px,auto)] pt-6 md:pt-10">
-              {moreWorks.map((work, i) => (
-                <WorkCard
-                  key={work.slug}
-                  work={work}
-                  onOpen={setSelectedProject}
-                  index={i}
-                  total={moreWorks.length}
-                  reveal
-                />
+              {focusAreas.map((f) => (
+                <div
+                  key={f.label}
+                  className={`flex items-center gap-1.5 px-2.5 py-1 bg-white border border-slate-200 rounded-md text-[10px] font-bold text-slate-600 hover:shadow-sm transition-all cursor-default ${f.hover}`}
+                >
+                  <span className={`w-1.5 h-1.5 rounded-full shadow-sm ${f.dot} ${f.pulse ? 'animate-pulse' : ''}`}></span> {f.label}
+                </div>
               ))}
             </div>
-          </motion.section>
-        )}
-      </AnimatePresence>
+          </div>
+          </>
+          )}
+        </AnimatedBentoCard>
+        </ViewTransition>
 
-      <main className="grid grid-cols-1 md:grid-cols-6 lg:grid-cols-4 gap-4 md:gap-6 auto-rows-[minmax(180px,auto)]">
-        {/* 8. GitHub Link */}
-        <AnimatedBentoCard delay={0.9} accent="orange" href="https://github.com/yuikinman21" target="_blank" rel="noopener noreferrer" className="md:col-span-6 lg:col-span-4 p-6 md:p-8 flex items-center group bg-slate-50 transition-colors cursor-pointer">
+        {/* 5. Projects（作品をまとめた 1 つのボックス。押すとその場で広がる） */}
+        <ViewTransition default="box">
+          <AnimatedBentoCard
+            id="box-projects"
+            delay={0.6}
+            accent="purple"
+            onClick={expandOnClick('projects')}
+            className={`area-proj scroll-mt-6 p-6 md:p-8 flex flex-col ${open === 'projects' ? '' : 'cursor-pointer'}`}
+          >
+            <ProjectsBox open={open === 'projects'} slug={slug} />
+          </AnimatedBentoCard>
+        </ViewTransition>
+
+        {/* 6. GitHub Link */}
+        <ViewTransition default="box">
+        <AnimatedBentoCard delay={0.9} accent="orange" href="https://github.com/yuikinman21" target="_blank" rel="noopener noreferrer" className="area-repo p-6 md:p-8 flex items-center group transition-colors cursor-pointer">
 
           <div className="flex flex-col xl:flex-row xl:items-center gap-5 xl:gap-8 w-full h-full">
             {/* 左側：テキスト情報 */}
             <div className="relative z-10 xl:flex-shrink-0 xl:basis-[248px]">
-              <Label text="08. REPOSITORY" color="orange" />
+              <Label text="06. REPOSITORY" color="orange" />
               <h3 className="text-2xl md:text-3xl font-bold text-slate-800 mt-2 group-hover:text-orange-600 transition-colors">
                 @yuikinman21
               </h3>
@@ -542,25 +525,8 @@ export default function Home() {
             </div>
           </div>
         </AnimatedBentoCard>
+        </ViewTransition>
       </main>
-
-      {/* --- プロジェクト詳細モーダル ---
-          中身は slug ごとの詳細コンポーネント（slot）に委譲する。
-          作品ごとに表現が違うため、共通テンプレートには押し込めていない。 */}
-      {works.map((work) => {
-        const Detail = workDetails[work.slug];
-        if (!Detail) return null;
-        return (
-          <Modal
-            key={work.slug}
-            title={work.modalTitle}
-            isOpen={selectedProject === work.slug}
-            onClose={() => setSelectedProject(null)}
-          >
-            <Detail />
-          </Modal>
-        );
-      })}
 
       <footer className="py-12 text-center">
         <p className="text-slate-400 text-xs font-mono">
@@ -579,7 +545,11 @@ export default function Home() {
 // --- Helper Components ---
 
 
-function SocialButton({ href, label, icon }: { href: string; label: string; icon: ReactNode }) {
+/**
+ * SNS へのリンク。ホバーすると、文字・枠・背景が遷移先のテーマカラーになる。
+ * hover には Tailwind が拾えるよう、クラス名をそのまま渡す（GitHub #181717 / X 黒 / Zenn #3EA8FF / Qiita #55C500 / note #41C9B4）。
+ */
+function SocialButton({ href, label, icon, hover }: { href: string; label: string; icon: ReactNode; hover: string }) {
   return (
     <a 
       href={href} 
@@ -587,7 +557,7 @@ function SocialButton({ href, label, icon }: { href: string; label: string; icon
       rel="noopener noreferrer"
       aria-label={label}
       title={label}
-      className="w-10 h-10 flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-600 text-lg hover:text-slate-900 hover:bg-slate-50 hover:border-slate-300 transition-all shadow-sm hover:shadow active:scale-95"
+      className={`w-10 h-10 flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-600 text-lg transition-all shadow-sm hover:shadow active:scale-95 ${hover}`}
     >
       {icon}
     </a>

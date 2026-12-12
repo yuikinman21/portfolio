@@ -137,3 +137,154 @@ body {
   -webkit-mask-image: linear-gradient(to right, transparent 0%, black 15%, black 85%, transparent 100%);
   mask-image: linear-gradient(to right, transparent 0%, black 15%, black 85%, transparent 100%);
 }
+/* --- トップの Bento の並び -----------------------------------------------------
+   ボックスを押すと、そのボックスが横幅いっぱいに広がり、まわりのボックスを押しのける。
+   どこへ押しのけるかは「広げているボックス」（data-open）ごとに並び（grid-template-areas）で決める。
+   - 広がったボックスは、元の行かその直下に横幅いっぱいの帯として入る。
+   - 同じ行にいたボックスは、空いた場所へ寄るか帯の下へ回る。穴（空きマス）は作らない。
+   スマホ（1 列）は並びを指定せず、広がったボックスがその場で下のボックスを押し下げる。 */
+@media (min-width: 768px) {
+  .home-grid {
+    grid-template-areas:
+      "prof prof prof about about about"
+      "prof prof prof d3 d3 d3"
+      "exp exp exp d3 d3 d3"
+      "tech tech tech tech tech tech"
+      "proj proj proj proj proj proj"
+      "repo repo repo repo repo repo";
+  }
+  /* 実務・開発経験: 元の行で帯になり、3D は 1 行に縮む */
+  .home-grid[data-open="experience"] {
+    grid-template-areas:
+      "prof prof prof about about about"
+      "prof prof prof d3 d3 d3"
+      "exp exp exp exp exp exp"
+      "tech tech tech tech tech tech"
+      "proj proj proj proj proj proj"
+      "repo repo repo repo repo repo";
+  }
+  .home-grid > .area-prof { grid-area: prof; }
+  .home-grid > .area-about { grid-area: about; }
+  .home-grid > .area-d3 { grid-area: d3; }
+  .home-grid > .area-exp { grid-area: exp; }
+  .home-grid > .area-tech { grid-area: tech; }
+  .home-grid > .area-proj { grid-area: proj; }
+  .home-grid > .area-repo { grid-area: repo; }
+}
+@media (min-width: 1024px) {
+  .home-grid {
+    grid-template-areas:
+      "prof prof about about"
+      "prof prof d3 d3"
+      "exp tech d3 d3"
+      "proj proj proj proj"
+      "repo repo repo repo";
+  }
+  /* 実務・開発経験: 1 列分から 2 列分へ広がり、技術スタックはその右下（3D の下）へ寄る */
+  .home-grid[data-open="experience"] {
+    grid-template-areas:
+      "prof prof about about"
+      "prof prof d3 d3"
+      "exp exp d3 d3"
+      "exp exp tech tech"
+      "proj proj proj proj"
+      "repo repo repo repo";
+  }
+  /* 技術スタック: 1 列分から 2 列分へ広がり、実務・開発経験はその右下（3D の下）へ寄る */
+  .home-grid[data-open="skills"] {
+    grid-template-areas:
+      "prof prof about about"
+      "prof prof d3 d3"
+      "tech tech d3 d3"
+      "tech tech exp exp"
+      "proj proj proj proj"
+      "repo repo repo repo";
+  }
+}
+
+/* --- ボックスが広がる・押しのけられる動き（View Transitions API）----------------
+   各ボックスを <ViewTransition default="box"> で包んでいる。枠（group）だけを新しい位置と大きさへ動かし、
+   中身の画像は拡大縮小せず元の大きさのまま枠で切り抜く。文字や画像が伸び縮みして見えないようにするため。 */
+::view-transition-group(.box) {
+  animation-duration: 460ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: clip;
+  border-radius: 1.5rem;
+  /* 枠が中身より大きくなった部分が透けないよう、ボックスと同じ白で埋める */
+  background: #fff;
+}
+::view-transition-old(.box),
+::view-transition-new(.box) {
+  inline-size: auto;
+  block-size: auto;
+  object-fit: none;
+  object-position: left top;
+  /* 既定の plus-lighter（足し合わせ）だと重なった瞬間に明るく飛ぶので、普通に重ねる */
+  mix-blend-mode: normal;
+}
+/* 古い中身は不透明のまま下に残し、その上に新しい中身を重ねて出す。
+   両方を同時に薄くすると途中で背景が透け、画面が白くフェードしたように見えるため。 */
+::view-transition-old(.box) {
+  animation: none;
+  opacity: 1;
+}
+::view-transition-new(.box) {
+  animation: box-content-in 280ms ease-out both;
+}
+@keyframes box-content-in {
+  from { opacity: 0; }
+}
+/* プロジェクトのタイル（作品ごとに名前付き）。一覧の組み替えでは位置へ動き、
+   押したタイルは詳細の枠へ変形する。中身の重ね方はボックスと同じ。 */
+::view-transition-group(.tile) {
+  animation-duration: 460ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: clip;
+  border-radius: 1rem;
+}
+::view-transition-old(.tile),
+::view-transition-new(.tile) {
+  inline-size: auto;
+  block-size: auto;
+  object-fit: none;
+  object-position: left top;
+  mix-blend-mode: normal;
+}
+::view-transition-old(.tile) {
+  animation: none;
+  opacity: 1;
+}
+::view-transition-new(.tile) {
+  animation: box-content-in 280ms ease-out both;
+}
+/* 相手のいないタイル（詳細を開いたときのほかの作品など）は、その場で薄くして消す・現れる */
+::view-transition-old(.tile):only-child {
+  animation: box-content-out 200ms ease-in both;
+}
+::view-transition-new(.tile):only-child {
+  animation: box-content-in 280ms ease-out 120ms both;
+}
+/* スマホ幅で横にスワイプする並び（閉じた PROJECTS）のタイルには名前を付けない。
+   画面の外に隠れているタイルまで名前付きで動かすと、切り替えの瞬間にボックスの外から飛んでくるように見えるため。
+   React は名前を style 属性で付けるので、!important で打ち消す。広げた一覧では、タイルはその場で現れる。 */
+@container (width < 34rem) {
+  .project-carousel a {
+    view-transition-name: none !important;
+  }
+}
+@keyframes box-content-out {
+  to { opacity: 0; }
+}
+/* ボックス以外（ヘッダーなど）は変わらないので、ページ全体のクロスフェードは止める */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

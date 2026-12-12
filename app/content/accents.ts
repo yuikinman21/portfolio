@@ -36,7 +36,7 @@ export const accentStyles: Record<WorkAccent, {
   arrowButton: string;
   sliderDot: string;
   techTag: string;
-  /** 詳細モーダルの「サイトを見る」ボタン。見出しのグラデーションと同じ色にそろえる。 */
+  /** 作品の詳細の「サイトを見る」ボタン。見出しのグラデーションと同じ色にそろえる。 */
   linkButton: string;
 }> = {
   cyan: {

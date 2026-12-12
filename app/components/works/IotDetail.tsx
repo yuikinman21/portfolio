@@ -2,7 +2,7 @@
 
 import TechTag from '../TechTag';
 import CanvaEmbed from './CanvaEmbed';
-import WorkModalLayout from './WorkModalLayout';
+import WorkDetailLayout from './WorkDetailLayout';
 import { accentStyles } from '@/app/content/accents';
 
 const ACCENT = 'purple' as const;
@@ -11,11 +11,21 @@ const tag = accentStyles[ACCENT].techTag;
 const CANVA_EMBED = 'https://www.canva.com/design/DAHCJZi458Y/mzojWOXa0asjUIGbfKOOcw/view?embed';
 const CANVA_VIEW = 'https://www.canva.com/design/DAHCJZi458Y/D5pKPXqx5wr8eBM6YmTShg/view?utm_content=DAHCJZi458Y&utm_campaign=designshare&utm_medium=link2&utm_source=uniquelinks&utlId=h0f81bba7c7';
 
-/** IoT マルウェア研究の詳細。ビジュアルは Canva スライドのみで、バージョン切替を持たない。 */
+/**
+ * IoT マルウェア研究の詳細。ビジュアルは Canva スライドのみで、バージョン切替を持たない。
+ * 最初はタイトルスライドの画像を出し、押したときに Canva を読み込む（CanvaEmbed の poster）。
+ */
 export default function IotDetail() {
   return (
-    <WorkModalLayout
-      visual={<CanvaEmbed embedSrc={CANVA_EMBED} viewHref={CANVA_VIEW} accent={ACCENT} />}
+    <WorkDetailLayout
+      visual={
+        <CanvaEmbed
+          embedSrc={CANVA_EMBED}
+          viewHref={CANVA_VIEW}
+          accent={ACCENT}
+          poster={{ src: '/iot-malware-research-title.png', alt: 'IoT機器のフロー特徴量を用いたマルウェアごとの多値分類および重要特徴量分析（タイトルスライド）' }}
+        />
+      }
       info={
         <div className="flex flex-col gap-6">
           <div>

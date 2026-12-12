@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { timeline, type TimelineEntry, type TimelineType } from '@/app/content/timeline';
+import { timeline, timelineTypeLabel, type TimelineEntry } from '@/app/content/timeline';
 
 /** ドラム 1 行の高さ(px) */
 const ROW = 38;
@@ -14,13 +14,12 @@ const PAD = (DRUM_H - ROW) / 2;
 /** 中央から 1 行離れるごとに奥へ傾ける角度 */
 const TILT_DEG = 20;
 
-const TYPE_LABEL: Record<TimelineType, string> = { cert: 'CERT', edu: 'EDU', work: 'WORK' };
 
 /** ドラムの行には開始時期だけを出す（期間の全体は詳細側に出す） */
 const startOf = (date: string) => date.split(' - ')[0];
 
 /**
- * 経歴タイムライン（03. TIMELINE）。日付選択のドラムのように、中央の 1 件だけを
+ * 実務・開発経験のタイムライン（03. EXPERIENCE）。日付選択のドラムのように、中央の 1 件だけを
  * 詳しく見せ、上下の項目は奥へ傾けて小さく薄くする。
  *
  * - 回転はブラウザ標準のスクロール + scroll-snap に任せる。ホイール・スワイプの慣性・
@@ -111,6 +110,9 @@ export default function TimelineDrum() {
         </div>
       </div>
 
+      {/* ボックスが 2 列分に広いとき（技術スタックを広げて、こちらが 3D の下へ寄ったとき）は、
+          ドラムを左、詳細を右に並べる。縦に積むと横長のボックスに対して間延びするため。 */}
+      <div className="flex flex-1 flex-col min-h-0 @min-[32rem]:grid @min-[32rem]:grid-cols-2 @min-[32rem]:gap-6">
       {/* --- ドラム --- */}
       <div className="relative shrink-0 @min-[14rem]:mt-1" style={{ height: DRUM_H }}>
         {/* 中央の選択帯 */}
@@ -168,9 +170,12 @@ export default function TimelineDrum() {
 
       {/* --- 中央の項目の詳細 ---
           詳細の高さは項目ごとに違うが、ここで高さが変わるとボックスごと伸び縮みして周りの
-          Bento がずれる。高さは固定し、中身は絶対配置にして、収まらない分だけ中でスクロールさせる。 */}
-      <div className="relative mt-2 flex-1 min-h-[185px] @min-[14rem]:min-h-[160px] border-t border-slate-100" aria-live="polite">
-        <AnimatePresence mode="wait" initial={false}>
+          Bento がずれる。高さは固定し、中身は絶対配置にして、収まらない分だけ中でスクロールさせる。
+          切り替えは、古い項目が消えるのを待たずに新しい項目を重ねて出す（mode="wait" にしない）。
+          待つ設定だと、ドラムを素早く回して項目が立て続けに変わったとき、途中の項目が残って
+          ドラムの中央と詳細が食い違うことがあったため。絶対配置なので重なっても位置はずれない。 */}
+      <div className="relative mt-2 flex-1 min-h-[185px] @min-[14rem]:min-h-[160px] border-t border-slate-100 @min-[32rem]:mt-1 @min-[32rem]:min-h-0 @min-[32rem]:border-t-0 @min-[32rem]:border-l @min-[32rem]:pl-6" aria-live="polite">
+        <AnimatePresence initial={false}>
           <motion.div
             key={index}
             initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
@@ -183,7 +188,7 @@ export default function TimelineDrum() {
             <div className="flex flex-wrap items-center gap-1.5">
               {entry.type && (
                 <span className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider text-slate-500">
-                  {TYPE_LABEL[entry.type]}
+                  {timelineTypeLabel[entry.type]}
                 </span>
               )}
               {entry.pending && (
@@ -202,6 +207,7 @@ export default function TimelineDrum() {
             <p className="text-xs leading-relaxed text-slate-600">{entry.description}</p>
           </motion.div>
         </AnimatePresence>
+      </div>
       </div>
     </div>
   );

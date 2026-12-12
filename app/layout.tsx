@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Noto_Sans_JP } from "next/font/google";
 import "./globals.css";
+import { SITE_NAME, SITE_TITLE } from "./lib/metadata";
 
 const notoSansJP = Noto_Sans_JP({
   subsets: ["latin"], // 基本的なラテン文字をサブセット化
@@ -8,13 +9,13 @@ const notoSansJP = Noto_Sans_JP({
   variable: "--font-noto-sans-jp", // Tailwind等で使う場合の変数名
 });
 
-const SITE_TITLE = "MAKINO YUIKI | Portfolio";
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://yuiki.dev'),
   // Teams や Slack、ブラウザからの URL 貼り付けでは <title> / og:title がリンク文字として使われる。
   // ハンドル名だけだと誰の何のサイトか伝わらないため、名前と用途を並べる。
-  title: SITE_TITLE,
+  // ボックスを広げた各ページ（/experience など）は「Experience | MAKINO YUIKI」の形にする
+  title: { default: SITE_TITLE, template: `%s | ${SITE_NAME}` },
   description: "Engineering logic, crafting future. IoTやWeb開発のプロジェクトをまとめたポートフォリオサイト",
   keywords: ["ポートフォリオ", "エンジニア", "情報工学", "IoT", "スマートホーム", "Yuikinman21", "MAKINO YUIKI", "Web開発", "プロジェクト"],
   authors: [{ name: "MAKINO YUIKI" }],

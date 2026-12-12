@@ -38,6 +38,8 @@ export default function NewsTicker() {
   const [items, setItems] = useState<NewsItem[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [index, setIndex] = useState(0);
+  // 切り替えの向き（1: 次へ・自動 / -1: 前へ）。押した矢印の向きに流すために使う
+  const [direction, setDirection] = useState(1);
   const [hovered, setHovered] = useState(false);
   const [stopped, setStopped] = useState(false);
   const reduceMotion = useReducedMotion();
@@ -60,7 +62,10 @@ export default function NewsTicker() {
 
   useEffect(() => {
     if (paused || count < 2) return;
-    const timer = setInterval(() => setIndex((i) => (i + 1) % count), INTERVAL_MS);
+    const timer = setInterval(() => {
+      setDirection(1);
+      setIndex((i) => (i + 1) % count);
+    }, INTERVAL_MS);
     return () => clearInterval(timer);
   }, [paused, count]);
 
@@ -68,6 +73,7 @@ export default function NewsTicker() {
 
   const step = (delta: number) => {
     setStopped(true);
+    setDirection(delta);
     setIndex((i) => (i + delta + count) % count);
   };
   const item = items?.[index];
@@ -82,17 +88,22 @@ export default function NewsTicker() {
       onMouseLeave={() => setHovered(false)}
       onFocus={() => setHovered(true)}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setHovered(false); }}
-      // ヘッダーとひと続きに見せるため、親の space-y-10 より詰める
-      className="-mt-6 flex h-12 items-center gap-3 rounded-full border border-slate-200 bg-white/80 pl-4 pr-1.5 shadow-sm backdrop-blur-sm"
+      // ヘッダーとひと続きに見せるため、親の space-y-10 より詰める。
+      // スマホ幅（sm 未満）は 1 行だとタイトルが数文字しか入らないので、2 段のカードにする:
+      //   上の段 … 投稿先・日付（左）と件数・矢印（右） / 下の段 … タイトル（2 行まで）
+      //   「LATEST」の見出しは幅を取るので出さない。
+      // sm 以上は従来どおり 1 行の帯。
+      // ホバー中（＝自動切り替えが止まっている間）は、他のボックスと同じく枠をテーマ色にし、内側に 2px の縁を重ねる（.bento-card::after に相当）
+      className="-mt-6 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-2xl border border-gray-100 bg-white pl-4 pr-1.5 pt-1.5 pb-2.5 shadow-xs sm:flex sm:h-12 sm:rounded-full sm:py-0 transition-[border-color,box-shadow] duration-300 hover:border-[rgba(99,102,241,0.35)] hover:shadow-[inset_0_0_0_2px_rgba(99,102,241,0.18),0_1px_2px_0_rgba(0,0,0,0.05)] focus-within:border-[rgba(99,102,241,0.35)] focus-within:shadow-[inset_0_0_0_2px_rgba(99,102,241,0.18),0_1px_2px_0_rgba(0,0,0,0.05)]"
     >
-      <p className="flex shrink-0 items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-widest text-indigo-600">
+      <p className="hidden shrink-0 items-center gap-2 sm:flex font-mono text-[10px] font-bold uppercase tracking-widest text-indigo-600">
         <span className="h-1.5 w-1.5 rounded-full bg-indigo-500 animate-pulse" aria-hidden />
         Latest
       </p>
-      <span className="h-4 w-px shrink-0 bg-slate-200" aria-hidden />
+      <span className="hidden h-4 w-px shrink-0 bg-slate-200 sm:block" aria-hidden />
 
-      <div className="relative h-full min-w-0 flex-1 overflow-hidden">
-        <AnimatePresence mode="wait" initial={false}>
+      <div className="relative col-start-1 row-start-1 h-[5rem] min-w-0 overflow-hidden sm:h-full sm:flex-1">
+        <AnimatePresence mode="wait" initial={false} custom={direction}>
           {item ? (
             <motion.a
               key={item.url}
@@ -100,14 +111,22 @@ export default function NewsTicker() {
               target="_blank"
               rel="noopener noreferrer"
               title={item.title}
-              initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -12 }}
+              custom={direction}
+              variants={reduceMotion ? fadeVariants : slideVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
               transition={{ duration: 0.3, ease: 'easeOut' }}
-              className="group/news absolute inset-0 flex items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-indigo-500"
+              className="group/news absolute inset-0 flex flex-col items-start justify-start gap-1.5 pt-2 rounded-md sm:pt-0 sm:flex-row sm:items-center sm:gap-2.5 focus-visible:outline-2 focus-visible:outline-indigo-500"
             >
-              <SourceBadge source={item.source} />
-              <span className="min-w-0 truncate text-sm font-bold text-slate-700 transition-colors group-hover/news:text-indigo-600">
+              <span className="flex shrink-0 items-center gap-2">
+                <SourceBadge source={item.source} />
+                <time dateTime={item.publishedAt} className="font-mono text-[10px] text-slate-400 sm:hidden">
+                  {formatDate(item.publishedAt)}
+                </time>
+              </span>
+              {/* スマホ幅は 2 行まで折り返し、sm 以上は 1 行で切る */}
+              <span className="min-w-0 overflow-hidden text-sm font-bold leading-snug text-slate-700 [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] sm:block sm:truncate transition-colors group-hover/news:text-indigo-600">
                 {item.title}
               </span>
               <time dateTime={item.publishedAt} className="hidden shrink-0 font-mono text-[10px] text-slate-400 sm:inline">
@@ -125,8 +144,8 @@ export default function NewsTicker() {
       </div>
 
       {count > 1 && (
-        <div className="flex shrink-0 items-center">
-          <span className="mr-1 hidden font-mono text-[10px] text-slate-400 sm:inline" aria-live="off">
+        <div className="col-start-2 row-start-1 flex shrink-0 items-center self-start sm:self-auto">
+          <span className="mr-1 font-mono text-[10px] text-slate-400" aria-live="off">
             {index + 1}/{count}
           </span>
           <StepButton label="前の投稿" onClick={() => step(-1)} d="M15 19l-7-7 7-7" />
@@ -136,6 +155,15 @@ export default function NewsTicker() {
     </motion.section>
   );
 }
+
+// 押した矢印の向きに流す: 次へは右から入って左へ抜け、前へはその逆。
+// 抜けていく側も最新の向きで動くよう、向きは AnimatePresence の custom から受け取る。
+const slideVariants = {
+  enter: (dir: number) => ({ opacity: 0, x: dir * 24 }),
+  center: { opacity: 1, x: 0 },
+  exit: (dir: number) => ({ opacity: 0, x: dir * -24 }),
+};
+const fadeVariants = { enter: { opacity: 0 }, center: { opacity: 1 }, exit: { opacity: 0 } };
 
 function SourceBadge({ source }: { source: NewsSource }) {
   const { label, icon: Icon, className } = SOURCE_STYLE[source];

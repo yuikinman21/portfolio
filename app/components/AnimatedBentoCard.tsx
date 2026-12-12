@@ -4,16 +4,13 @@ import { motion, useMotionTemplate, useMotionValue } from 'framer-motion';
 import { MouseEvent } from 'react';
 import { accentRgb, type CardAccent } from '@/app/content/accents';
 
-/** スポットライト付きの Bento カード。作品カード以外からも使うため独立させている。 */
 /**
- * `reveal` を渡すと、スクロール連動（whileInView）ではなくマウント時に
- * ばねで立ち上がる。「もっと見る」で後から現れるカードはこちらを使う。
- */
-/**
+ * スポットライト付きの Bento カード。画面に入ったときに下からふわっと現れる（whileInView）。
+ *
  * `accent` はホバー時の光と枠線の色。カード左上のラベルと同じ色を渡す。
  * 色は CSS 変数 --card-accent で配るため、::after（globals.css）からも同じ色を参照できる。
  */
-export default function AnimatedBentoCard({ children, className, delay = 0, href, reveal = false, accent = 'indigo', style, ...props }: any) {
+export default function AnimatedBentoCard({ children, className, delay = 0, href, accent = 'indigo', style, ...props }: any) {
   const Component = href ? motion.a : motion.div;
   
   // マウス座標の管理
@@ -28,13 +25,10 @@ export default function AnimatedBentoCard({ children, className, delay = 0, href
 
   return (
     <Component
-      initial={reveal ? { opacity: 0, y: 32, scale: 0.94 } : { opacity: 0, y: 20 }}
-      {...(reveal
-        ? { animate: { opacity: 1, y: 0, scale: 1 } }
-        : { whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "-50px" } })}
-      transition={reveal
-        ? { type: "spring", stiffness: 300, damping: 30, mass: 0.9, delay }
-        : { duration: 0.5, delay: delay, ease: "easeOut" }}
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-50px" }}
+      transition={{ duration: 0.5, delay: delay, ease: "easeOut" }}
       className={`bento-card group relative overflow-hidden ${className}`}
       href={href}
       onMouseMove={handleMouseMove}
