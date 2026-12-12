@@ -57,3 +57,23 @@ export const skills: Skill[] = [
 export const topRowSkills = skills.filter((s) => s.category === 'LANGUAGE' || s.category === 'FRAMEWORK');
 /** マーキー下段: 使う技術 */
 export const bottomRowSkills = skills.filter((s) => s.category === 'TOOLS' || s.category === 'CREATIVE');
+
+/** 分類の見出し（広げた技術スタックで、分類ごとにまとめるときの順と説明） */
+export const skillCategories: { id: SkillCategory; label: string; note: string }[] = [
+  { id: 'LANGUAGE', label: 'Language', note: '書く言語' },
+  { id: 'FRAMEWORK', label: 'Framework', note: '組み立てる土台' },
+  { id: 'TOOLS', label: 'Tools', note: '動かす・届ける道具' },
+  { id: 'CREATIVE', label: 'Creative', note: 'つくる道具' },
+];
+
+/**
+ * いま力を入れている分野（CURRENT FOCUS）。
+ * 点と枠の色は Tailwind が拾えるよう、クラス名をそのまま書く。
+ */
+export const focusAreas: { label: string; dot: string; hover: string; pulse?: boolean }[] = [
+  { label: 'SC', dot: 'bg-emerald-500', hover: 'hover:border-emerald-300' },
+  { label: 'DB', dot: 'bg-blue-500', hover: 'hover:border-blue-300' },
+  { label: 'Web Application', dot: 'bg-indigo-500', hover: 'hover:border-indigo-300' },
+  { label: '3D Modeling', dot: 'bg-orange-500', hover: 'hover:border-orange-300' },
+  { label: 'IoT', dot: 'bg-cyan-500', hover: 'hover:border-cyan-300', pulse: true },
+];
