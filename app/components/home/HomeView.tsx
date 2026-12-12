@@ -227,11 +227,11 @@ export default function HomeView() {
           transition={{ delay: 0.2 }}
           className="flex flex-wrap items-center justify-end gap-2"
         >
-          <SocialButton href="https://github.com/yuikinman21" label="GitHub" icon={<FaGithub />} />
-          <SocialButton href="https://x.com/yuikinman21" label="X" icon={<FaXTwitter />} />
-          <SocialButton href="https://zenn.dev/yuikinman21" label="Zenn" icon={<SiZenn />} />
-          <SocialButton href="https://qiita.com/yuikinman21" label="Qiita" icon={<SiQiita />} />
-          <SocialButton href="https://note.com/yuikinman21" label="Note" icon={<SiNote />} />
+          <SocialButton href="https://github.com/yuikinman21" label="GitHub" icon={<FaGithub />} hover="hover:text-[#181717] hover:border-[#181717]/40 hover:bg-[#181717]/5" />
+          <SocialButton href="https://x.com/yuikinman21" label="X" icon={<FaXTwitter />} hover="hover:text-black hover:border-black/40 hover:bg-black/5" />
+          <SocialButton href="https://zenn.dev/yuikinman21" label="Zenn" icon={<SiZenn />} hover="hover:text-[#3EA8FF] hover:border-[#3EA8FF]/50 hover:bg-[#3EA8FF]/10" />
+          <SocialButton href="https://qiita.com/yuikinman21" label="Qiita" icon={<SiQiita />} hover="hover:text-[#55C500] hover:border-[#55C500]/50 hover:bg-[#55C500]/10" />
+          <SocialButton href="https://note.com/yuikinman21" label="Note" icon={<SiNote />} hover="hover:text-[#41C9B4] hover:border-[#41C9B4]/50 hover:bg-[#41C9B4]/10" />
           <ContactButton user="yuikinman21" domain="gmail.com" label="Contact" />
         </motion.div>
       </header>
@@ -544,7 +544,11 @@ export default function HomeView() {
 // --- Helper Components ---
 
 
-function SocialButton({ href, label, icon }: { href: string; label: string; icon: ReactNode }) {
+/**
+ * SNS へのリンク。ホバーすると、文字・枠・背景が遷移先のテーマカラーになる。
+ * hover には Tailwind が拾えるよう、クラス名をそのまま渡す（GitHub #181717 / X 黒 / Zenn #3EA8FF / Qiita #55C500 / note #41C9B4）。
+ */
+function SocialButton({ href, label, icon, hover }: { href: string; label: string; icon: ReactNode; hover: string }) {
   return (
     <a 
       href={href} 
@@ -552,7 +556,7 @@ function SocialButton({ href, label, icon }: { href: string; label: string; icon
       rel="noopener noreferrer"
       aria-label={label}
       title={label}
-      className="w-10 h-10 flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-600 text-lg hover:text-slate-900 hover:bg-slate-50 hover:border-slate-300 transition-all shadow-sm hover:shadow active:scale-95"
+      className={`w-10 h-10 flex items-center justify-center rounded-full bg-white border border-slate-200 text-slate-600 text-lg transition-all shadow-sm hover:shadow active:scale-95 ${hover}`}
     >
       {icon}
     </a>
