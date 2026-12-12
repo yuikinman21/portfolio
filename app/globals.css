@@ -264,9 +264,9 @@ body {
 ::view-transition-new(.tile):only-child {
   animation: box-content-in 280ms ease-out 120ms both;
 }
-/* スマホ幅で横にスワイプする並び（閉じた PROJECTS）のタイルには名前を付けない。
+/* スマホ幅で横に送るスライドショー（PROJECTS）のタイルには名前を付けない。
    画面の外に隠れているタイルまで名前付きで動かすと、切り替えの瞬間にボックスの外から飛んでくるように見えるため。
-   React は名前を style 属性で付けるので、!important で打ち消す。広げた一覧では、タイルはその場で現れる。 */
+   React は名前を style 属性で付けるので、!important で打ち消す。 */
 @container (width < 34rem) {
   .project-carousel a {
     view-transition-name: none !important;
