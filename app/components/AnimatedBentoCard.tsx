@@ -2,13 +2,18 @@
 
 import { motion, useMotionTemplate, useMotionValue } from 'framer-motion';
 import { MouseEvent } from 'react';
+import { accentRgb, type CardAccent } from '@/app/content/accents';
 
 /** スポットライト付きの Bento カード。作品カード以外からも使うため独立させている。 */
 /**
  * `reveal` を渡すと、スクロール連動（whileInView）ではなくマウント時に
  * ばねで立ち上がる。「もっと見る」で後から現れるカードはこちらを使う。
  */
-export default function AnimatedBentoCard({ children, className, delay = 0, href, reveal = false, ...props }: any) {
+/**
+ * `accent` はホバー時の光と枠線の色。カード左上のラベルと同じ色を渡す。
+ * 色は CSS 変数 --card-accent で配るため、::after（globals.css）からも同じ色を参照できる。
+ */
+export default function AnimatedBentoCard({ children, className, delay = 0, href, reveal = false, accent = 'indigo', style, ...props }: any) {
   const Component = href ? motion.a : motion.div;
   
   // マウス座標の管理
@@ -33,6 +38,7 @@ export default function AnimatedBentoCard({ children, className, delay = 0, href
       className={`bento-card group relative overflow-hidden ${className}`}
       href={href}
       onMouseMove={handleMouseMove}
+      style={{ '--card-accent': accentRgb[accent as CardAccent], ...style }}
       {...props}
     >
       {/* スポットライトエフェクト (背景) */}
@@ -42,7 +48,7 @@ export default function AnimatedBentoCard({ children, className, delay = 0, href
           background: useMotionTemplate`
             radial-gradient(
               650px circle at ${mouseX}px ${mouseY}px,
-              rgba(99, 102, 241, 0.1),
+              rgba(var(--card-accent), 0.1),
               transparent 80%
             )
           `,
@@ -57,7 +63,7 @@ export default function AnimatedBentoCard({ children, className, delay = 0, href
       <motion.div
          className="pointer-events-none absolute inset-0 rounded-3xl opacity-0 group-hover:opacity-100 transition duration-300"
          style={{
-           border: "1px solid rgba(99, 102, 241, 0.2)",
+           border: "1px solid rgba(var(--card-accent), 0.3)",
            maskImage: useMotionTemplate`
              radial-gradient(
                300px circle at ${mouseX}px ${mouseY}px,

@@ -38,12 +38,16 @@ body {
               border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   overflow: hidden;
   position: relative;
+  /* ホバー演出のテーマカラー（RGB）。AnimatedBentoCard が accent に応じて上書きする */
+  --card-accent: 99, 102, 241;
 }
 
 .bento-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-  border-color: #e5e7eb; /* border-gray-200 */
+  /* この規則は Tailwind のレイヤー外なので hover:border-* より強い。
+     カードごとの色はクラスではなく --card-accent で切り替える。 */
+  border-color: rgba(var(--card-accent), 0.35);
 }
 
 /* カードのホバー時に枠が光るエフェクト */
@@ -53,7 +57,7 @@ body {
   inset: 0;
   border-radius: 1.5rem;
   padding: 2px;
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.1));
+  background: linear-gradient(135deg, rgba(var(--card-accent), 0.18), rgba(var(--card-accent), 0.04));
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;

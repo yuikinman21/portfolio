@@ -11,29 +11,23 @@ import ContributionGraph from './components/ContributionGraph';
 import AnimatedBentoCard from './components/AnimatedBentoCard';
 import Label from './components/Label';
 import TechTag from './components/TechTag';
+import AutoScrollText from './components/AutoScrollText';
+import NewsTicker from './components/NewsTicker';
+import TimelineDrum from './components/TimelineDrum';
 import WorkCard from './components/works/WorkCard';
 import ShowMoreCard from './components/works/ShowMoreCard';
 import { works, featuredWorks, moreWorks } from './content/works';
+import { skills, topRowSkills, bottomRowSkills, type Skill } from './content/skills';
 import { workDetails } from './components/works';
 import { cubicBezier, COLLAPSE_EASE, COLLAPSE_MS } from './lib/easing';
 
 /** 展開セクションの下に空ける余白(px)。root の space-y-10 と揃えている。 */
 const MORE_SECTION_GAP = 40;
-import { FaPython, FaReact, FaDocker, FaGithub, FaNetworkWired, FaShieldAlt, FaEnvelope } from 'react-icons/fa';
+import { FaGithub, FaEnvelope } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
-import { SiTypescript, SiNextdotjs, SiTailwindcss, SiCplusplus, SiBlender, SiVercel, SiGoogleappsscript, SiDart, SiFlutter, SiGimp, SiGo, SiCloudflare, SiLinux, SiPostgresql, SiZenn, SiQiita, SiNote, } from 'react-icons/si';
+import { SiZenn, SiQiita, SiNote } from 'react-icons/si';
 
 
-type SkillType = {
-  name: string;
-  icon: React.ReactNode;
-  exp: string;
-  level: number;
-  color: string;
-  category: 'LANGUAGE' | 'FRAMEWORK' | 'TOOLS' | 'CREATIVE';
-  description: string;
-  url?: string;
-};
 
 // 3Dコンポーネントを動的インポート（SSR無効化）
 const ModelViewer = dynamic(() => import('./components/ModelViewer'), { 
@@ -99,72 +93,32 @@ export default function Home() {
 
   const [hoveredSkill, setHoveredSkill] = useState<any>(null);
 
-  // スキルは 1 本の配列を唯一の定義とし、表示する行はカテゴリから導出する。
-  // 以前は上段/下段で配列を分けており、GAS(TOOLS) が「上段用（LANGUAGE / FRAMEWORK）」に
-  // 入るなど、変数名・コメントと中身がずれていた。
-  const allSkills: SkillType[] = useMemo(() => [
-    // --- LANGUAGE ---
-    { name: "Python", icon: <FaPython />, exp: "4年", level: 3, color: "text-blue-500", category: "LANGUAGE", description: "データ解析や、機械学習など様々な用途で使用しています！", url: "https://www.python.org/" },
-    { name: "C++", icon: <SiCplusplus />, exp: "2年", level: 3, color: "text-blue-700", category: "LANGUAGE", description: "CもC#も触ったことあります！", url: "https://cplusplus.com/" },
-    { name: "Go", icon: <SiGo />, exp: "1年", level: 2, color: "text-cyan-600", category: "LANGUAGE", description: "バックエンド開発に使用しています！DBにも触れています！", url: "https://go.dev/" },
-    { name: "TypeScript", icon: <SiTypescript />, exp: "1年", level: 2, color: "text-blue-600", category: "LANGUAGE", description: "Next.jsでのサイト作成に使用しています！", url: "https://www.typescriptlang.org/" },
-    { name: "Dart", icon: <SiDart />, exp: "1年", level: 2, color: "text-blue-400", category: "LANGUAGE", description: "Flutterでのアプリ開発に使用しています！", url: "https://dart.dev/" },
-
-    // --- FRAMEWORK ---
-    { name: "Flutter", icon: <SiFlutter />, exp: "1年", level: 3, color: "text-cyan-400", category: "FRAMEWORK", description: "クロスプラットフォーム最高！！", url: "https://flutter.dev/" },
-    { name: "Next.js", icon: <SiNextdotjs />, exp: "1年", level: 2, color: "text-slate-800", category: "FRAMEWORK", description: "現在メインで使用しているフレームワークです！", url: "https://nextjs.org/" },
-    { name: "React", icon: <FaReact />, exp: "1年", level: 2, color: "text-cyan-400", category: "FRAMEWORK", description: "いろいろ勉強中です！このサイトでも活用しています！", url: "https://react.dev/" },
-    { name: "Tailwind CSS", icon: <SiTailwindcss />, exp: "1年", level: 2, color: "text-cyan-500", category: "FRAMEWORK", description: "CSSについては以前勉強したので結構分かります！", url: "https://tailwindcss.com/" },
-
-    // --- TOOLS ---
-    { name: "GAS", icon: <SiGoogleappsscript />, exp: "4年", level: 3, color: "text-green-600", category: "TOOLS", description: "迷子・落とし物サイトなどで活躍中！高校から使い続けています！", url: "https://developers.google.com/apps-script" },
-    { name: "Docker", icon: <FaDocker />, exp: "1年", level: 3, color: "text-blue-500", category: "TOOLS", description: "Home OSの実験用に複数のコンテナを立ち上げてます！", url: "https://www.docker.com/" },
-    { name: "GitHub", icon: <FaGithub />, exp: "1年", level: 3, color: "text-slate-800", category: "TOOLS", description: "バージョン管理や、チーム開発で活用しています！", url: "https://github.com/" },
-    { name: "Vercel", icon: <SiVercel />, exp: "1年", level: 3, color: "text-slate-900", category: "TOOLS", description: "GitHubのレポジトリをデプロイするのに使用しています！", url: "https://vercel.com/" },
-    { name: "Cloudflare", icon: <SiCloudflare />, exp: "1年未満", level: 2, color: "text-orange-500", category: "TOOLS", description: "Workers / D1 / R2 で迷子・落とし物サイトを構築しています！", url: "https://www.cloudflare.com/" },
-    { name: "Linux", icon: <SiLinux />, exp: "1年", level: 2, color: "text-slate-800", category: "TOOLS", description: "Home OSのサーバー(Ubuntu)などで常用しています！", url: "https://www.kernel.org/" },
-    { name: "PostgreSQL", icon: <SiPostgresql />, exp: "1年未満", level: 2, color: "text-sky-700", category: "TOOLS", description: "バックエンド開発でデータベースとして使用しています！", url: "https://www.postgresql.org/" },
-
-    // --- CREATIVE ---
-    { name: "Blender", icon: <SiBlender />, exp: "4年", level: 3, color: "text-orange-500", category: "CREATIVE", description: "標準的なモデル作成のほか、バイト先で教えたりもしています。", url: "https://www.blender.org/" },
-    { name: "GIMP", icon: <SiGimp />, exp: "3年", level: 2, color: "text-slate-700", category: "CREATIVE", description: "画像編集をするときに使っています！", url: "https://www.gimp.org/" },
-  ], []);
-
-  // マーキーの行はカテゴリから導出する（上段: 書く技術 / 下段: 使う技術）
-  const topRowSkills = useMemo(
-    () => allSkills.filter((s) => s.category === 'LANGUAGE' || s.category === 'FRAMEWORK'),
-    [allSkills],
-  );
-  const bottomRowSkills = useMemo(
-    () => allSkills.filter((s) => s.category === 'TOOLS' || s.category === 'CREATIVE'),
-    [allSkills],
-  );
-  const [selectedSkill, setSelectedSkill] = useState<SkillType | null>(null);
+  const [selectedSkill, setSelectedSkill] = useState<Skill | null>(null);
   const [lastInteraction, setLastInteraction] = useState<number>(0);
 
   useEffect(() => {
-    if (allSkills.length > 0 && !selectedSkill) {
-      setSelectedSkill(allSkills[Math.floor(Math.random() * allSkills.length)]);
+    if (skills.length > 0 && !selectedSkill) {
+      setSelectedSkill(skills[Math.floor(Math.random() * skills.length)]);
     }
-  }, [allSkills, selectedSkill]);
+  }, [selectedSkill]);
 
   useEffect(() => {
     const interval = setInterval(() => {
       if (Date.now() - lastInteraction < 10000) return;
       
-      // ★ 引数に明示的に型 (prev: SkillType | null) をつけて any エラーを解消
-      setSelectedSkill((prev: SkillType | null) => {
-        if (!prev) return allSkills[0];
-        const currentIndex = allSkills.findIndex((s: SkillType) => s.name === prev.name);
-        const nextIndex = (currentIndex + 1) % allSkills.length;
-        return allSkills[nextIndex];
+      // ★ 引数に明示的に型 (prev: Skill | null) をつけて any エラーを解消
+      setSelectedSkill((prev: Skill | null) => {
+        if (!prev) return skills[0];
+        const currentIndex = skills.findIndex((s: Skill) => s.name === prev.name);
+        const nextIndex = (currentIndex + 1) % skills.length;
+        return skills[nextIndex];
       });
     }, 4000); 
 
     return () => clearInterval(interval);
-  }, [allSkills, lastInteraction]);
+  }, [lastInteraction]);
 
-  const handleSkillClick = (skill: SkillType) => {
+  const handleSkillClick = (skill: Skill) => {
     setSelectedSkill(skill);
     setLastInteraction(Date.now());
   };
@@ -277,11 +231,14 @@ export default function Home() {
         </motion.div>
       </header>
 
+      {/* --- 最新の投稿（Zenn / Qiita / note）のテロップ --- */}
+      <NewsTicker />
+
       {/* --- Bento Grid Layout --- */}
       <main className="grid grid-cols-1 md:grid-cols-6 lg:grid-cols-4 gap-4 md:gap-6 auto-rows-[minmax(180px,auto)]">
         
         {/* 1. Profile Image Card */}
-        <AnimatedBentoCard delay={0.1} className="md:col-span-3 lg:col-span-2 md:row-span-2 min-h-[350px] flex flex-col items-center justify-center p-8 bg-gradient-to-b from-slate-50 to-white group relative overflow-hidden">
+        <AnimatedBentoCard delay={0.1} accent="indigo" className="md:col-span-3 lg:col-span-2 md:row-span-2 min-h-[350px] flex flex-col items-center justify-center p-8 bg-gradient-to-b from-slate-50 to-white group relative overflow-hidden">
           <div className="absolute top-0 inset-x-0 h-32 bg-gradient-to-b from-indigo-50/50 to-transparent pointer-events-none" />
           
           <div
@@ -305,7 +262,7 @@ export default function Home() {
         </AnimatedBentoCard>
 
         {/* 2. About Me */}
-        <AnimatedBentoCard delay={0.2} className="md:col-span-3 lg:col-span-2 p-8 flex flex-col justify-center">
+        <AnimatedBentoCard delay={0.2} accent="indigo" className="md:col-span-3 lg:col-span-2 p-8 flex flex-col justify-center">
           <Label text="01. WHO AM I" color="indigo" />
           <h3 className="text-xl font-bold text-slate-800 leading-snug">
             様々なことに挑戦中の<span className="text-indigo-600">大学生</span>です！
@@ -319,7 +276,7 @@ export default function Home() {
         </AnimatedBentoCard>
 
         {/* 3. 3D Showcase (02. 3D WORKS) */}
-        <AnimatedBentoCard delay={0.3} className="md:col-span-3 lg:col-span-2 md:row-span-2 min-h-[420px] md:min-h-[300px] relative group bg-slate-900 overflow-hidden border-slate-800">
+        <AnimatedBentoCard delay={0.3} accent="purple" className="md:col-span-3 lg:col-span-2 md:row-span-2 min-h-[420px] md:min-h-[300px] relative group bg-slate-900 overflow-hidden border-slate-800">
           <div className="absolute top-6 left-6 z-20 pointer-events-none">
             <Label text="02. 3D WORKS" color="purple" />
             <p className="text-slate-400 text-xs mt-1">Interactive 3D Demo with React Three Fiber</p>
@@ -337,85 +294,22 @@ export default function Home() {
         </AnimatedBentoCard>
 
         {/* 4. Timeline (History & Status) */}
-        <AnimatedBentoCard delay={0.4} className="md:col-span-3 lg:col-span-1 p-6 flex flex-col group h-full min-h-[400px]">
+        <AnimatedBentoCard delay={0.4} accent="green" className="md:col-span-3 lg:col-span-1 p-6 flex flex-col group h-full min-h-[400px]">
           <Label text="03. TIMELINE" color="green" />
-
-          <div 
-            className="flex-1 mt-4 relative w-full h-full min-h-[0]"
-            style={{
-              maskImage: 'linear-gradient(to bottom, black calc(100% - 40px), transparent 100%)',
-              WebkitMaskImage: 'linear-gradient(to bottom, black calc(100% - 40px), transparent 100%)'
-            }}
-          >
-            <div className="absolute inset-0 overflow-y-auto overflow-x-hidden px-2 pt-6 pb-10 scroll-pt-6 custom-scrollbar snap-y snap-mandatory">
-
-              <ExpandableTimelineItem
-                date="2026.04"
-                title="ファイナンシャル・プランニング技能士3級 (FP3級)"
-                org="日本FP協会"
-                type="cert"
-              >
-                社会人として最低限のお金の知識を手に入れました！
-              </ExpandableTimelineItem>
-
-              <ExpandableTimelineItem
-                date="2025.12"
-                title="応用情報技術者 (AP)"
-                org="情報処理推進機構 (IPA)"
-                type="cert"
-              >
-                基本情報技術者の次のステップとして勉強し、一発で合格することができました！
-              </ExpandableTimelineItem>
-
-              <ExpandableTimelineItem
-                date="2025.09 - Present"
-                title="研究室配属"
-                org="知的ネットワーキング研究グループ"
-                type="edu"
-                isCurrent
-              >
-                IoTや無線、機械学習に関する研究を行なっています！
-              </ExpandableTimelineItem>
-
-              <ExpandableTimelineItem
-                date="2025.08"
-                title="基本情報技術者 (FE)"
-                org="情報処理推進機構 (IPA)"
-                type="cert"
-              >
-                大学の授業での学びを活かして、短期間で合格することができました！
-              </ExpandableTimelineItem>
-
-              <ExpandableTimelineItem
-                date="2023.04 - Present"
-                title="大阪公立大学 工学部 情報工学科"
-                org="Osaka Metropolitan University"
-                type="edu"
-                isCurrent
-              >
-                情報工学の基礎から応用まで幅広く学びながら、ネットワークやセキュリティ、IoTに関する研究に取り組んでいます。
-              </ExpandableTimelineItem>
-
-              <ExpandableTimelineItem
-                date="2020.04 - 2023.03"
-                title="京都市立西京高等学校 エンタープライジング科"
-                org="Kyoto Saikyo High School"
-                type="edu"
-              >
-                探究活動や委員会活動を通じて、主体的に様々なことに挑戦しました。部活は競技かるた部で、全国大会にも出場しました！(初戦が全国ですが...)
-              </ExpandableTimelineItem>
-
-            </div>
-          </div>
+          <TimelineDrum />
         </AnimatedBentoCard>
         
 
         {/* 5. Tech Stack & Focus */}
-        <AnimatedBentoCard delay={0.5} className="md:col-span-6 lg:col-span-1 p-6 flex flex-col bg-white overflow-hidden h-full">
+        <AnimatedBentoCard delay={0.5} accent="blue" className="md:col-span-6 lg:col-span-1 p-6 flex flex-col bg-white overflow-hidden h-full">
           <Label text="04. TECH STACK & FOCUS" color="blue" />
 
-          {/* ★ インライン詳細情報エリア (高さを140pxに拡張し、内部構造を整理) */}
-          <div className="mt-5 h-[140px] relative shrink-0">
+          {/* インライン詳細情報エリア
+              技術スタック欄は PC では 4 列中の 1 列しかなく、画面幅ではなくボックス自身の幅で
+              組み方を切り替える（コンテナクエリ）。詳細パネルが 16rem(256px) 以上なら
+              アイコンを左に置く横並び、未満ならアイコンと名前を 1 行にまとめた縦並びにする。
+              縦並びで 1 行に収まらない名前と説明文は AutoScrollText で自動的に横へ流す。 */}
+          <div className="@container mt-5 h-[140px] relative shrink-0">
             <AnimatePresence mode="wait">
               {selectedSkill && (
                 <motion.div
@@ -427,55 +321,66 @@ export default function Home() {
                   onClick={() => {
                     if (selectedSkill.url) window.open(selectedSkill.url, '_blank', 'noopener,noreferrer');
                   }}
-                  className={`absolute inset-0 p-4 rounded-2xl bg-gradient-to-br from-slate-50 to-slate-100/50 border border-slate-200 flex gap-4 shadow-sm transition-[box-shadow,border-color] group/link ${selectedSkill.url ? 'cursor-pointer hover:shadow-md hover:border-blue-300' : ''}`}
+                  className={`absolute inset-0 p-4 rounded-2xl bg-gradient-to-br from-slate-50 to-slate-100/50 border border-slate-200 shadow-sm transition-[box-shadow,border-color] group/link
+                    grid grid-cols-[auto_minmax(0,1fr)] content-start gap-x-2.5 gap-y-2 [grid-template-areas:'icon_name'_'desc_desc'_'meta_meta']
+                    @min-[16rem]:content-stretch @min-[16rem]:grid-rows-[auto_1fr_auto] @min-[16rem]:gap-x-4 @min-[16rem]:gap-y-1.5 @min-[16rem]:[grid-template-areas:'icon_name'_'icon_desc'_'icon_meta']
+                    ${selectedSkill.url ? 'cursor-pointer hover:shadow-md hover:border-blue-300' : ''}`}
                 >
-                  {/* 左: アイコン */}
-                  <div className={`text-4xl ${selectedSkill.color} w-14 h-14 bg-white rounded-xl shadow-sm border border-slate-100 flex items-center justify-center shrink-0`}>
-                    {selectedSkill.icon}
+                  {/* アイコン（横並びでは左列を縦に占有する） */}
+                  <div className={`[grid-area:icon] self-start bg-white shadow-sm border border-slate-100 flex items-center justify-center shrink-0
+                    w-9 h-9 rounded-lg @min-[16rem]:w-14 @min-[16rem]:h-14 @min-[16rem]:rounded-xl`}>
+                    {/* 名前は隣に出ているので、ロゴは装飾として読み上げない */}
+                    <Image src={selectedSkill.logo} alt="" width={36} height={36} unoptimized className="w-5 h-5 @min-[16rem]:w-9 @min-[16rem]:h-9" />
                   </div>
-                  
-                  {/* 右: テキスト・ゲージ領域（重ならないようにflexで分割） */}
-                  <div className="flex-1 flex flex-col min-w-0">
-                    
-                    {/* 1段目: タイトル・バッジ・経験年数 */}
-                    <div className="flex justify-between items-start gap-2 mb-1.5">
-                      <div className="flex flex-col gap-1 min-w-0">
-                        <h3 className={`font-bold text-slate-800 text-sm truncate ${selectedSkill.url ? 'group-hover/link:text-blue-600 transition-colors' : ''}`}>
-                          {selectedSkill.name}
-                        </h3>
-                        <span className="w-max text-[8px] font-bold text-slate-500 bg-slate-200/50 px-1.5 py-0.5 rounded border border-slate-200">
-                          {selectedSkill.category}
-                        </span>
-                      </div>
-                      <span className="text-[9px] font-bold text-blue-600 font-mono bg-blue-50 px-1.5 py-0.5 rounded border border-blue-100 shrink-0 whitespace-nowrap">
-                        経験: {selectedSkill.exp}
+
+                  {/* 名前・カテゴリ・経験年数（経験年数は横並びのときだけここに出す） */}
+                  <div className="[grid-area:name] flex justify-between items-start gap-2 min-w-0">
+                    <div className="flex flex-col gap-1 min-w-0 flex-1">
+                      <h3 className={`font-bold text-slate-800 text-sm min-w-0 ${selectedSkill.url ? 'group-hover/link:text-blue-600 transition-colors' : ''}`}>
+                        <AutoScrollText text={selectedSkill.name} />
+                      </h3>
+                      <span className="w-max text-[8px] font-bold text-slate-500 bg-slate-200/50 px-1.5 py-0.5 rounded border border-slate-200">
+                        {selectedSkill.category}
                       </span>
                     </div>
+                    <span className="hidden @min-[16rem]:inline-block text-[9px] font-bold text-blue-600 font-mono bg-blue-50 px-1.5 py-0.5 rounded border border-blue-100 shrink-0 whitespace-nowrap">
+                      経験: {selectedSkill.exp}
+                    </span>
+                  </div>
 
-                    {/* 2段目: 説明文 (mb-autoでプログレスバーを下に押しやる) */}
-                    <p className="text-[10px] text-slate-500 leading-snug line-clamp-2 mb-auto">
-                      {selectedSkill.description}
-                    </p>
-                    
-                    {/* 3段目: プログレスバー */}
-                    <div className="flex items-center gap-2 mt-2 shrink-0">
-                      <span className="text-[9px] text-slate-400 font-bold w-6">Lv.{selectedSkill.level}</span>
-                      <div className="flex-1 bg-slate-200 rounded-full h-1.5 overflow-hidden">
-                        <motion.div
-                          initial={{ width: 0 }}
-                          animate={{ width: `${(selectedSkill.level / 5) * 100}%` }}
-                          transition={{ duration: 0.8, ease: "easeOut" }}
-                          className="bg-gradient-to-r from-blue-400 to-indigo-500 h-full rounded-full"
-                        ></motion.div>
-                      </div>
+                  {/* 説明文: 縦並びでは 1 行で横に流し、横並びでは 2 行まで折り返す */}
+                  <AutoScrollText
+                    text={selectedSkill.description}
+                    className="[grid-area:desc] text-[10px] text-slate-500 leading-snug @min-[16rem]:hidden"
+                  />
+                  <p className="[grid-area:desc] hidden @min-[16rem]:line-clamp-2 text-[10px] text-slate-500 leading-snug">
+                    {selectedSkill.description}
+                  </p>
+
+                  {/* レベル（縦並びでは経験年数もこの行の右端に出す） */}
+                  <div className="[grid-area:meta] flex items-center gap-2 self-end min-w-0">
+                    <span className="text-[9px] text-slate-400 font-bold w-6 shrink-0">Lv.{selectedSkill.level}</span>
+                    <div className="flex-1 min-w-0 bg-slate-200 rounded-full h-1.5 overflow-hidden">
+                      <motion.div
+                        initial={{ width: 0 }}
+                        animate={{ width: `${(selectedSkill.level / 5) * 100}%` }}
+                        transition={{ duration: 0.8, ease: "easeOut" }}
+                        className="bg-gradient-to-r from-blue-400 to-indigo-500 h-full rounded-full"
+                      ></motion.div>
                     </div>
+                    <span className="@min-[16rem]:hidden text-[9px] font-bold text-blue-600 font-mono shrink-0 whitespace-nowrap">
+                      {selectedSkill.exp}
+                    </span>
                   </div>
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
 
-          {/* 無限スクロール領域 */}
+          {/* 無限スクロール領域
+              ロゴは loading="eager" で最初から読み込む。既定の遅延読み込みだと、カードの外に
+              はみ出して隠れているロゴはマーキーで流れてくるまで読み込まれず、空白のまま現れる。
+              19 個で合計約 240KB なので、先に読んでおいても負担は小さい。 */}
           <div className="mt-2 flex-1 flex flex-col justify-center gap-2 group-hover-pause mask-horizontal-fade min-h-0 py-2">
             {/* 上段：LANGUAGE & FRAMEWORKS */}
             <div className="w-full">
@@ -486,7 +391,7 @@ export default function Home() {
                     onClick={() => handleSkillClick(skill)}
                     className="w-12 h-12 flex items-center justify-center rounded-xl hover:bg-white hover:shadow-md transition-all duration-300 shrink-0 cursor-pointer group/icon"
                   >
-                    <div className={`text-2xl ${skill.color} transition-transform duration-300 group-hover/icon:scale-125`}>{skill.icon}</div>
+                    <Image src={skill.logo} alt={skill.name} width={24} height={24} unoptimized loading="eager" className="w-6 h-6 transition-transform duration-300 group-hover/icon:scale-125" />
                   </div>
                 ))}
               </div>
@@ -501,7 +406,7 @@ export default function Home() {
                     onClick={() => handleSkillClick(skill)}
                     className="w-12 h-12 flex items-center justify-center rounded-xl hover:bg-white hover:shadow-md transition-all duration-300 shrink-0 cursor-pointer group/icon"
                   >
-                    <div className={`text-2xl ${skill.color} transition-transform duration-300 group-hover/icon:scale-125`}>{skill.icon}</div>
+                    <Image src={skill.logo} alt={skill.name} width={24} height={24} unoptimized loading="eager" className="w-6 h-6 transition-transform duration-300 group-hover/icon:scale-125" />
                   </div>
                 ))}
               </div>
@@ -609,7 +514,7 @@ export default function Home() {
 
       <main className="grid grid-cols-1 md:grid-cols-6 lg:grid-cols-4 gap-4 md:gap-6 auto-rows-[minmax(180px,auto)]">
         {/* 8. GitHub Link */}
-        <AnimatedBentoCard delay={0.9} href="https://github.com/yuikinman21" target="_blank" rel="noopener noreferrer" className="md:col-span-6 lg:col-span-4 p-6 md:p-8 flex items-center group hover:border-slate-300 bg-slate-50 transition-colors cursor-pointer">
+        <AnimatedBentoCard delay={0.9} accent="orange" href="https://github.com/yuikinman21" target="_blank" rel="noopener noreferrer" className="md:col-span-6 lg:col-span-4 p-6 md:p-8 flex items-center group bg-slate-50 transition-colors cursor-pointer">
 
           <div className="flex flex-col xl:flex-row xl:items-center gap-5 xl:gap-8 w-full h-full">
             {/* 左側：テキスト情報 */}
@@ -660,7 +565,11 @@ export default function Home() {
       <footer className="py-12 text-center">
         <p className="text-slate-400 text-xs font-mono">
           &copy; {new Date().getFullYear()} MAKINO YUIKI. All rights reserved. <br/>
-          Built with Next.js, Tailwind CSS & React Three Fiber.
+          Built with Next.js, Tailwind CSS & React Three Fiber. <br/>
+          {/* 技術スタックのロゴ（public/icons/）は devicon の SVG を使っている */}
+          Tech icons by{' '}
+          <a href="https://github.com/devicons/devicon" target="_blank" rel="noopener noreferrer" className="underline decoration-slate-300 underline-offset-2 hover:text-slate-600 transition-colors">devicon</a>
+          {' '}(<a href="/icons/LICENSE.txt" target="_blank" rel="noopener noreferrer" className="underline decoration-slate-300 underline-offset-2 hover:text-slate-600 transition-colors">MIT License</a>)
         </p>
       </footer>
     </div>
@@ -684,109 +593,6 @@ function SocialButton({ href, label, icon }: { href: string; label: string; icon
     </a>
   );
 }
-
-// アコーディオン機能を持たせたタイムラインのラッパーコンポーネント
-function ExpandableTimelineItem({ date, title, org, type, isCurrent, children }: { date: string, title: string, org?: string, type?: "cert" | "work" | "edu", isCurrent?: boolean, children: React.ReactNode }) {
-  const [isOpen, setIsOpen] = useState(false);
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "0px 0px -20px 0px" }}
-      transition={{ type: "spring", stiffness: 200, damping: 20 }}
-      className="snap-start my-4 mx-2 rounded-xl transition-[background-color,transform,box-shadow,border-color] duration-300 hover:bg-emerald-50/40 hover:translate-x-1 hover:shadow-[0_0_15px_rgba(16,185,129,0.15)] border border-transparent hover:border-emerald-200 group/expand relative"
-    >
-      {/* クリック領域をカード全体に広げる透明ボタン */}
-      <button onClick={() => setIsOpen(!isOpen)} className="absolute inset-0 w-full h-full z-10 cursor-pointer focus:outline-none" aria-label="Toggle details"></button>
-
-      {/* コンテンツ領域 */}
-      <div className="relative z-0 p-3 pointer-events-none">
-        
-        {/* 右上の矢印アイコン (テキストなし) */}
-        <div className="absolute right-2 top-3 text-slate-300 group-hover/expand:text-emerald-500 transition-transform duration-300 z-20">
-          <motion.svg 
-            animate={{ rotate: isOpen ? 180 : 0 }} 
-            className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-          </motion.svg>
-        </div>
-
-        <TimelineItem date={date} title={title} org={org} type={type} isCurrent={isCurrent}>
-          {/* クリックで開く詳細コンテンツ */}
-          <AnimatePresence>
-            {isOpen && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.3, ease: "easeInOut" }}
-                className="overflow-hidden"
-              >
-                {/* 開いたエリアに少し背景色をつけて「インナーカード」っぽくする */}
-                <div className="mt-3 pt-3 border-t border-emerald-100/50">
-                  {children}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </TimelineItem>
-      </div>
-    </motion.div>
-  );
-}
-
-function TimelineItem({ date, title, org, children, icon, isCurrent, type }: { date: string, title: string, org?: string, children?: ReactNode, icon?: string, isCurrent?: boolean, type?: "cert" | "work" | "edu" }) {
-  return (
-    <div className="relative pl-6 pb-6 border-l-2 border-slate-100 last:border-0 last:pb-0 hover:border-green-200 transition-colors group/item">
-      
-      {/* --- タイムラインの丸ポチ --- */}
-      <div 
-        className={`absolute -left-[9px] top-0 w-4 h-4 rounded-full border-2 border-white box-content z-10 transition-all duration-300 group-hover/item:scale-110
-          ${isCurrent 
-            ? 'bg-green-500 shadow-[0_0_0_4px_rgba(34,197,94,0.1)]' 
-            : type === 'cert' 
-              ? 'bg-amber-400' 
-              : 'bg-slate-300 group-hover/item:bg-green-400'
-          }`} 
-      />
-      
-      {/* --- 日付 & ステータスバッジ --- */}
-      <div className="flex flex-wrap items-center gap-x-2 mb-1">
-        <span className="font-mono text-xs text-slate-400 font-bold transition-colors">
-          {date}
-        </span>
-        {isCurrent && (
-          <span className="text-[10px] bg-green-100 text-green-700 px-1.5 py-0.5 rounded font-bold tracking-wider">
-            CURRENT
-          </span>
-        )}
-      </div>
-      
-      {/* --- タイトル --- */}
-      <h4 className="font-bold text-slate-800 text-sm flex items-center gap-2 group-hover/item:text-emerald-600 transition-colors">
-        {icon && <span>{icon}</span>}
-        {title}
-      </h4>
-
-      {/* --- 所属・組織名 --- */}
-      {org && (
-        <div className="text-xs text-slate-500 font-medium mt-0.5">
-          {org}
-        </div>
-      )}
-      
-      {/* --- 詳細説明 --- */}
-      {children && (
-        <div className="mt-2 text-xs text-slate-600 leading-relaxed opacity-80 group-hover/item:opacity-100 transition-opacity">
-          {children}
-        </div>
-      )}
-    </div>
-  );
-}
-
 
 //メールアドレススパム対策のため、ユーザ名とドメインを分割して渡すコンポーネント
 function ContactButton({ user, domain, label }: { user: string; domain: string; label: string }) {
