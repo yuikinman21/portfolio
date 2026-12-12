@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { timeline, timelineGroups, timelineTypeLabel, type TimelineGroup } from '@/app/content/timeline';
 import Label from '../Label';
 import { CloseLink } from './BoxControls';
+import SectionTabs, { type SectionTab } from './SectionTabs';
 
 type Filter = 'all' | TimelineGroup;
 
@@ -12,6 +13,8 @@ type Filter = 'all' | TimelineGroup;
 const VISIBLE = 4;
 /** 5 件目を覗かせる高さ（px）。下端のぼかし（2.5rem）と揃える */
 const PEEK = 40;
+/** 一覧の高さの上限（画面の高さに対する割合） */
+const MAX_VIEWPORT = 0.6;
 
 /**
  * 実務・開発経験のボックスを広げたときの中身（/experience）。
@@ -45,7 +48,8 @@ export default function ExperienceFull() {
     const fit = () => {
       if (filter === 'all') {
         const fifth = ol.children[VISIBLE] as HTMLElement | undefined;
-        if (fifth) setListHeight(fifth.offsetTop + PEEK);
+        // 画面より高い一覧はページのスクロールと取り合って扱いにくいので、画面の 6 割までに抑える
+        if (fifth) setListHeight(Math.min(fifth.offsetTop + PEEK, Math.round(window.innerHeight * MAX_VIEWPORT)));
       }
       setScrollable(ol.scrollHeight > ol.clientHeight + 1);
     };
@@ -56,7 +60,7 @@ export default function ExperienceFull() {
     return () => ro.disconnect();
   }, [filter]);
 
-  const tabs: { id: Filter; label: string; count: number; pending?: number }[] = [
+  const tabs: SectionTab<Filter>[] = [
     { id: 'all', label: 'すべて', count: timeline.length },
     ...timelineGroups.map((g) => ({
       id: g.id,
@@ -79,41 +83,8 @@ export default function ExperienceFull() {
       <p className="mt-2 text-sm leading-relaxed text-slate-500">勤務・学生団体での開発経験と、学業・資格の歩みを新しい順に並べています。</p>
 
       {/* 切り替え: 文字だけのタブ。選んでいるものは濃い文字と下線で示す。 */}
-      <div role="tablist" aria-label="実務・開発経験の分け方" className="mt-5 flex gap-5 border-b border-slate-100">
-        {tabs.map((t) => {
-          const active = filter === t.id;
-          return (
-            <button
-              key={t.id}
-              type="button"
-              role="tab"
-              id={`exp-tab-${t.id}`}
-              aria-selected={active}
-              aria-controls="exp-panel"
-              onClick={() => setFilter(t.id)}
-              className={`relative z-10 -mb-px flex items-baseline gap-1 whitespace-nowrap pb-2.5 text-sm font-bold transition-colors ${
-                active ? 'text-slate-800' : 'text-slate-400 hover:text-slate-600'
-              }`}
-            >
-              {t.label}
-              <span className={`font-mono text-[10px] ${active ? 'text-emerald-600' : 'text-slate-300'}`}>{t.count}</span>
-              {/* 結果待ちがあることは小さな点で示す（文字で書くとスマホで改行してしまう）。件数は一覧のバッジで分かる */}
-              {t.pending ? (
-                <span className="self-center" title={`うち結果待ち ${t.pending}`}>
-                  <span className="block h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden />
-                  <span className="sr-only">（うち結果待ち {t.pending}）</span>
-                </span>
-              ) : null}
-              {active && (
-                <motion.span
-                  layoutId="exp-tab-underline"
-                  className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-emerald-500"
-                  transition={reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 40 }}
-                />
-              )}
-            </button>
-          );
-        })}
+      <div className="mt-5">
+        <SectionTabs id="exp" label="実務・開発経験の分け方" tabs={tabs} value={filter} onChange={setFilter} accent="green" />
       </div>
 
       {/* key: 切り替えるたびに作り直し、項目を上から順に出し直す */}

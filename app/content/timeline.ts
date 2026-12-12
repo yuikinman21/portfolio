@@ -69,8 +69,8 @@ export const timeline: TimelineEntry[] = [
   },
   {
     date: "2026.04 - Present",
-    title: "大学発ベンチャー バックエンドエンジニア",
-    short: "バックエンドエンジニア",
+    title: "大学発ベンチャー システムエンジニア",
+    short: "ベンチャーSE",
     org: "大学発ベンチャー",
     type: "work",
     isCurrent: true,

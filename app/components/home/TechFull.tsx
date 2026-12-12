@@ -1,15 +1,71 @@
+'use client';
+
 import Image from 'next/image';
-import { skills, skillCategories, focusAreas, type Skill } from '@/app/content/skills';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { skills, skillCategories, focusAreas, type Skill, type SkillCategory } from '@/app/content/skills';
 import Label from '../Label';
 import { CloseLink } from './BoxControls';
+import SectionTabs, { type SectionTab } from './SectionTabs';
+
+type Filter = 'all' | SkillCategory;
+
+/** 「すべて」で、スクロールせずに見せる分類の数（Language と Framework） */
+const VISIBLE_SECTIONS = 2;
+/** 次の分類を覗かせる高さ（px）。下端のぼかし（2.5rem）と揃える */
+const PEEK = 40;
+/** 一覧の高さの上限（画面の高さに対する割合） */
+const MAX_VIEWPORT = 0.6;
 
 /**
  * 技術スタックのボックスを広げたときの中身（/skills）。
  * 閉じているときはマーキーで流れていて 1 つずつしか詳しく読めないので、
- * ここでは分類ごとに全技術の経験年数・レベル・ひとことを一度に読めるようにする。
- * 広がる幅は画面によって違うので、並びはボックス自身の幅（コンテナクエリ）で決める。
+ * ここでは全技術の経験年数・レベル・ひとことを一度に読めるようにする。
+ *
+ * - 「すべて / Language / Framework / Tools / Creative」を、実務・開発経験と同じ文字だけのタブで切り替える。
+ *   切り替えるとカードが順に現れる。
+ * - 一覧の高さは固定（「すべて」で先頭 2 分類ぶん）にして、それ以降はボックスの中でスクロールする。
+ * - 並びはボックス自身の幅（コンテナクエリ）で決める。
  */
 export default function TechFull() {
+  const reduceMotion = useReducedMotion();
+  const [filter, setFilter] = useState<Filter>('all');
+  const sections = skillCategories
+    .filter((c) => filter === 'all' || c.id === filter)
+    .map((c) => ({ ...c, list: skills.filter((s) => s.category === c.id) }));
+
+  // 一覧の高さは固定にして、タブを切り替えてもボックスの大きさが変わらないようにする。
+  // 高さは「すべて」の先頭 2 分類ぶん（＋次の分類の頭を少し覗かせる分）。
+  // 「すべて」を表示しているときに 3 つ目の分類の上端を測って決め、ほかのタブではその高さを使い回す。
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [panelHeight, setPanelHeight] = useState<number | null>(null);
+  const [scrollable, setScrollable] = useState(false);
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    if (!panel) return;
+    const fit = () => {
+      if (filter === 'all') {
+        const next = panel.children[VISIBLE_SECTIONS] as HTMLElement | undefined;
+        // 画面より高い一覧はページのスクロールと取り合って扱いにくいので、画面の 6 割までに抑える
+        if (next) setPanelHeight(Math.min(next.offsetTop + PEEK, Math.round(window.innerHeight * MAX_VIEWPORT)));
+      }
+      setScrollable(panel.scrollHeight > panel.clientHeight + 1);
+    };
+    fit();
+    panel.scrollTop = 0;
+    const ro = new ResizeObserver(fit);
+    ro.observe(panel);
+    return () => ro.disconnect();
+  }, [filter]);
+
+  const tabs: SectionTab<Filter>[] = [
+    { id: 'all', label: 'すべて', count: skills.length },
+    ...skillCategories.map((c) => ({ id: c.id, label: c.label, count: skills.filter((s) => s.category === c.id).length })),
+  ];
+
+  // カードの現れる順番（分類をまたいで通し番号にする）。先頭の数枚だけずらし、あとはまとめて出す
+  let order = 0;
+
   return (
     <div className="@container">
       <div className="flex items-start justify-between gap-3">
@@ -38,28 +94,52 @@ export default function TechFull() {
         ))}
       </div>
 
-      <div className="mt-6 space-y-6">
-        {skillCategories.map((c) => {
-          const list = skills.filter((s) => s.category === c.id);
-          return (
-            <section key={c.id} aria-labelledby={`skills-${c.id}`}>
+      <div className="mt-6">
+        <SectionTabs id="skills" label="技術スタックの分類" tabs={tabs} value={filter} onChange={setFilter} accent="blue" />
+      </div>
+
+      {/* key: 切り替えるたびに作り直し、カードを順に出し直す。relative: 各分類の offsetTop をここから測るため */}
+      <div
+        key={filter}
+        ref={panelRef}
+        id="skills-panel"
+        role="tabpanel"
+        aria-labelledby={`skills-tab-${filter}`}
+        tabIndex={0}
+        style={panelHeight ? { height: panelHeight } : undefined}
+        className={`relative mt-4 space-y-6 overflow-y-auto overscroll-y-contain outline-none ${scrollable ? 'pb-10 [mask-image:linear-gradient(to_bottom,black_calc(100%-2.5rem),transparent)]' : ''}`}
+      >
+        {sections.map((c) => (
+          <section key={c.id} aria-labelledby={filter === 'all' ? `skills-${c.id}` : undefined}>
+            {/* 分類の見出しは「すべて」のときだけ（ほかのタブではタブ自体が見出しになる） */}
+            {filter === 'all' && (
               <div className="mb-3 flex items-center gap-2">
                 <h3 id={`skills-${c.id}`} className="font-mono text-[11px] font-bold uppercase tracking-widest text-blue-600">
                   {c.label}
                 </h3>
                 <span className="text-[10px] text-slate-400">
-                  {c.note}・{list.length}
+                  {c.note}・{c.list.length}
                 </span>
                 <span className="h-px flex-1 bg-slate-100" aria-hidden />
               </div>
-              <ul className="grid grid-cols-1 gap-3 @min-[30rem]:grid-cols-2 @min-[60rem]:grid-cols-3">
-                {list.map((s) => (
-                  <SkillCard key={s.name} skill={s} />
-                ))}
-              </ul>
-            </section>
-          );
-        })}
+            )}
+            <ul className="grid grid-cols-1 gap-3 @min-[30rem]:grid-cols-2 @min-[60rem]:grid-cols-3">
+              {c.list.map((s) => {
+                const i = order++;
+                return (
+                  <motion.li
+                    key={s.name}
+                    initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.35, ease: 'easeOut', delay: Math.min(i, 6) * 0.04 }}
+                  >
+                    <SkillCard skill={s} />
+                  </motion.li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
       </div>
     </div>
   );
@@ -68,7 +148,7 @@ export default function TechFull() {
 function SkillCard({ skill }: { skill: Skill }) {
   const name = <span className="font-bold text-slate-800">{skill.name}</span>;
   return (
-    <li className="flex gap-3 rounded-2xl border border-slate-200/80 bg-gradient-to-br from-slate-50 to-white p-3.5">
+    <div className="flex h-full gap-3 rounded-2xl border border-slate-200/80 bg-gradient-to-br from-slate-50 to-white p-3.5">
       <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-100 bg-white shadow-sm">
         <Image src={skill.logo} alt="" width={28} height={28} unoptimized className="h-7 w-7" />
       </div>
@@ -107,6 +187,6 @@ function SkillCard({ skill }: { skill: Skill }) {
           </div>
         </div>
       </div>
-    </li>
+    </div>
   );
 }

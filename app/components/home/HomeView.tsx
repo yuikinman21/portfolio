@@ -353,7 +353,9 @@ export default function HomeView() {
               アイコンを左に置く横並び、未満ならアイコンと名前を 1 行にまとめた縦並びにする。
               縦並びで 1 行に収まらない名前と説明文は AutoScrollText で自動的に横へ流す。 */}
           <div className="@container mt-5 h-[140px] relative shrink-0" data-no-expand>
-            <AnimatePresence mode="wait">
+            {/* 消えるのを待たずに重ねて切り替える（mode="wait" にしない）。待つ設定だと、アイコンを続けて押したとき
+                途中の技術が残って、押した技術と詳細が食い違うことがある。詳細は絶対配置なので重なっても位置はずれない。 */}
+            <AnimatePresence>
               {selectedSkill && (
                 <motion.div
                   key={selectedSkill.name}
