@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props) {
   if (!work) return {};
   return sectionMetadata({
     title: work.title,
-    description: work.summary.filter((line) => !line.includes('クリックして')).join(' '),
+    description: work.summary.join(' '),
     path: `/projects/${work.slug}`,
   });
 }

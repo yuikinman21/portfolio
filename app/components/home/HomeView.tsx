@@ -82,7 +82,8 @@ function ScrambleText({ text, className }: { text: string; className?: string })
 /**
  * トップの Bento（app/(home)/layout.tsx から表示する）。
  *
- * ボックスを押すとモーダルではなく、そのボックスがその場で横幅いっぱいに広がり、まわりのボックスを押しのける。
+ * ボックスを押すとモーダルではなく、そのボックスがその場で広がり（PC では実務・開発経験と技術スタックは 2 列分、
+ * プロジェクトは横幅いっぱい）、まわりのボックスを押しのける。
  * - 広げているボックスは URL で決まる（/experience、/skills、/projects、/projects/[slug]）。ページは分かれていても、
  *   このコンポーネントはレイアウトに置いてあるので作り直されず、並びだけが変わる。
  * - 押しのけたあとの並びは globals.css の .home-grid[data-open] で決める（PC・タブレット）。スマホは 1 列のまま、

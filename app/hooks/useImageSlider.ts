@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 /**
- * モーダル内の画像スライダー制御。
+ * 作品の詳細の画像スライダー制御。
  * 作品ごとに `currentImageIndex` / `next` / `prev` を書いていたのを 1 本に集約している。
  * `images` が差し替わったとき（＝バージョンタブ切替時）はインデックスを 0 に戻す。
  */

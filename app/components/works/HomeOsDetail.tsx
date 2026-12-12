@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import TechTag from '../TechTag';
 import ImageSlider from './ImageSlider';
 import VersionTabs from './VersionTabs';
-import WorkModalLayout from './WorkModalLayout';
+import WorkDetailLayout from './WorkDetailLayout';
 import RelatedArticles, { type RelatedArticle } from './RelatedArticles';
 import { useImageSlider } from '@/app/hooks/useImageSlider';
 import { workImages } from '@/app/content/works';
@@ -31,7 +31,7 @@ export default function HomeOsDetail() {
   const slider = useImageSlider(images);
 
   return (
-    <WorkModalLayout
+    <WorkDetailLayout
       visual={
         <ImageSlider
           images={images}

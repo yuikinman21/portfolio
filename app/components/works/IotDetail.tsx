@@ -2,7 +2,7 @@
 
 import TechTag from '../TechTag';
 import CanvaEmbed from './CanvaEmbed';
-import WorkModalLayout from './WorkModalLayout';
+import WorkDetailLayout from './WorkDetailLayout';
 import { accentStyles } from '@/app/content/accents';
 
 const ACCENT = 'purple' as const;
@@ -17,7 +17,7 @@ const CANVA_VIEW = 'https://www.canva.com/design/DAHCJZi458Y/D5pKPXqx5wr8eBM6YmT
  */
 export default function IotDetail() {
   return (
-    <WorkModalLayout
+    <WorkDetailLayout
       visual={
         <CanvaEmbed
           embedSrc={CANVA_EMBED}

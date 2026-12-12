@@ -14,7 +14,7 @@ import { sectionPath } from './sections';
  *
  * - 閉じているとき: 全作品を小さなタイルで並べる。タイルを押すと、そのままその作品の詳細まで広がる。
  * - /projects: ボックスが広がり、各作品の概要とタグまで読める一覧になる。
- * - /projects/[slug]: ボックスの中身がその作品の詳細になる（以前のモーダルの中身をそのまま使う）。
+ * - /projects/[slug]: ボックスの中身がその作品の詳細になる（詳細の中身は app/components/works/ の *Detail）。
  *
  * タイルと詳細の枠は、作品ごとに同じ名前（work-<slug>）の <ViewTransition> で包む。
  * 一覧が組み替わるときは各タイルが新しい位置へ動き、タイルを押すとそのタイルが詳細の枠へ変形する。
@@ -107,7 +107,7 @@ function ProjectTile({ work, detailed }: { work: Work; detailed: boolean }) {
           {detailed && (
             <>
               <p className="text-sm leading-relaxed text-slate-500">
-                {work.summary.filter((line) => !line.includes('クリックして')).join(' ')}
+                {work.summary.join(' ')}
               </p>
               <div className="mt-auto flex flex-wrap gap-1.5 pt-1">
                 {work.cardTags.map((t) => (
