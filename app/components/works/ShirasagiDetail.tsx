@@ -8,7 +8,7 @@ import ImageSlider from './ImageSlider';
 import VersionTabs from './VersionTabs';
 import TeamBadge from './TeamBadge';
 import SiteLinkButton from './SiteLinkButton';
-import WorkModalLayout from './WorkModalLayout';
+import WorkDetailLayout from './WorkDetailLayout';
 import { useImageSlider } from '@/app/hooks/useImageSlider';
 import { workImages, ALBUS } from '@/app/content/works';
 import { accentStyles } from '@/app/content/accents';
@@ -26,7 +26,7 @@ export default function ShirasagiDetail() {
   const slider = useImageSlider(images, tab === 'v2');
 
   return (
-    <WorkModalLayout
+    <WorkDetailLayout
       visual={
         <AnimatePresence mode="wait">
           {tab === 'v1' ? (

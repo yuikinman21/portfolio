@@ -5,8 +5,29 @@
  * 項目を追加・修正するときは、このファイルの配列を編集するだけでよい。
  */
 
-/** 丸ポチの色分けに使う種別。cert は資格、edu は学業・研究、work は勤務。 */
-export type TimelineType = 'cert' | 'work' | 'edu';
+/**
+ * 種別。cert は資格、edu は学業・研究、work は勤務（IT 系のアルバイト・インターンを含む）、
+ * activity は学生団体などの開発・運営の活動。
+ */
+export type TimelineType = 'cert' | 'work' | 'edu' | 'activity';
+
+/** 種別のバッジに出す短い名前 */
+export const timelineTypeLabel: Record<TimelineType, string> = {
+  cert: 'CERT',
+  edu: 'EDU',
+  work: 'WORK',
+  activity: 'ACTIVITY',
+};
+
+/**
+ * 広げた経歴（/timeline）で切り替える分け方。
+ * 「経歴・実務経験」は学業・勤務・活動、「資格」は資格だけ。
+ */
+export type TimelineGroup = 'career' | 'cert';
+export const timelineGroups: { id: TimelineGroup; label: string; types: TimelineType[] }[] = [
+  { id: 'career', label: '経歴・実務経験', types: ['edu', 'work', 'activity'] },
+  { id: 'cert', label: '資格', types: ['cert'] },
+];
 
 export type TimelineEntry = {
   /** 表示する期間（例: "2025.09 - Present"） */
@@ -23,6 +44,8 @@ export type TimelineEntry = {
   pending?: boolean;
   /** 項目を開いたときに出す説明文 */
   description: string;
+  /** 関連するサイト（広げた一覧にボタンとして出す） */
+  link?: { href: string; label: string };
 };
 
 export const timeline: TimelineEntry[] = [
@@ -36,12 +59,40 @@ export const timeline: TimelineEntry[] = [
     description: "世の中でセキュリティがますます重視されていると感じ、受験しました！10月に科目A、11月に科目Bを受け、現在は結果待ちです。",
   },
   {
+    date: "2026.05 - Present",
+    title: "公立大学法人大阪 情報戦略部 TryAngle",
+    short: "TryAngle",
+    org: "公立大学法人大阪 情報戦略部",
+    type: "work",
+    isCurrent: true,
+    description: "学生スタッフとして、学内のDX推進事業に携わっています！",
+  },
+  {
+    date: "2026.04 - Present",
+    title: "大学発ベンチャー システムエンジニア",
+    short: "ベンチャーSE",
+    org: "大学発ベンチャー",
+    type: "work",
+    isCurrent: true,
+    description: "ソフトウェアエンジニア・バックエンドエンジニアとして、アプリ開発などを手がけています！",
+  },
+  {
     date: "2026.04",
     title: "ファイナンシャル・プランニング技能士3級 (FP3級)",
     short: "FP3級",
     org: "日本FP協会",
     type: "cert",
     description: "社会人として最低限のお金の知識を手に入れました！",
+  },
+  {
+    date: "2025.12 - Present",
+    title: "学生団体 Albus 立ち上げ",
+    short: "Albus設立",
+    org: "学生団体 Albus",
+    type: "activity",
+    isCurrent: true,
+    description: "大学祭の OB の視点から、実行委員会をデジタル面でサポートする学生団体を立ち上げました！",
+    link: { href: "https://albus-tech.org", label: "Albus の HP" },
   },
   {
     date: "2025.12",

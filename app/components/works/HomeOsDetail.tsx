@@ -5,13 +5,24 @@ import { AnimatePresence, motion } from 'framer-motion';
 import TechTag from '../TechTag';
 import ImageSlider from './ImageSlider';
 import VersionTabs from './VersionTabs';
-import WorkModalLayout from './WorkModalLayout';
+import WorkDetailLayout from './WorkDetailLayout';
+import RelatedArticles, { type RelatedArticle } from './RelatedArticles';
 import { useImageSlider } from '@/app/hooks/useImageSlider';
 import { workImages } from '@/app/content/works';
 import { accentStyles } from '@/app/content/accents';
 
 const ACCENT = 'cyan' as const;
 const tag = accentStyles[ACCENT].techTag;
+
+/** v1・v2 どちらのタブでも一覧の下に出す関連記事 */
+const ARTICLES: RelatedArticle[] = [
+  {
+    source: 'zenn',
+    title: 'ビルOSに着想を得て、自宅のIoT機器を統合する「Home OS」を作った',
+    url: 'https://zenn.dev/omu_tryangle/articles/18cdc273bfd358',
+    date: '2026.10.15',
+  },
+];
 
 /** Home OS の詳細（v1/v2 タブ + 画像スライダー）。この作品固有の表現をここに閉じ込める。 */
 export default function HomeOsDetail() {
@@ -20,7 +31,7 @@ export default function HomeOsDetail() {
   const slider = useImageSlider(images);
 
   return (
-    <WorkModalLayout
+    <WorkDetailLayout
       visual={
         <ImageSlider
           images={images}
@@ -104,6 +115,8 @@ export default function HomeOsDetail() {
               )}
             </AnimatePresence>
           </div>
+
+          <RelatedArticles articles={ARTICLES} />
         </>
       }
     />

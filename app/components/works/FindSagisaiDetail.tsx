@@ -3,7 +3,7 @@
 import TechTag from '../TechTag';
 import ImageSlider from './ImageSlider';
 import TeamBadge from './TeamBadge';
-import WorkModalLayout from './WorkModalLayout';
+import WorkDetailLayout from './WorkDetailLayout';
 import { useImageSlider } from '@/app/hooks/useImageSlider';
 import { workImages, ALBUS } from '@/app/content/works';
 import { accentStyles } from '@/app/content/accents';
@@ -22,7 +22,7 @@ export default function FindSagisaiDetail() {
   const slider = useImageSlider(images);
 
   return (
-    <WorkModalLayout
+    <WorkDetailLayout
       visual={
         <ImageSlider
           images={images}
