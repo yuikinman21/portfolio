@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { skills, skillCategories, focusAreas, type Skill, type SkillCategory } from '@/app/content/skills';
+import { skills, skillCategories, type Skill, type SkillCategory } from '@/app/content/skills';
 import Label from '../Label';
 import { CloseLink } from './BoxControls';
 import SectionTabs, { type SectionTab } from './SectionTabs';
@@ -84,20 +84,7 @@ export default function TechFull() {
         <CloseLink />
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center gap-2">
-        <p className="mr-1 font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">Current Focus</p>
-        {focusAreas.map((f) => (
-          <span
-            key={f.label}
-            className={`flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[10px] font-bold text-slate-600 transition-all hover:shadow-sm ${f.hover}`}
-          >
-            <span className={`h-1.5 w-1.5 rounded-full shadow-sm ${f.dot} ${f.pulse ? 'animate-pulse' : ''}`} />
-            {f.label}
-          </span>
-        ))}
-      </div>
-
-      <div className="mt-6">
+      <div className="mt-3">
         <SectionTabs id="skills" label="技術スタックの分類" tabs={tabs} value={filter} onChange={setFilter} accent="blue" />
       </div>
 

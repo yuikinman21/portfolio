@@ -69,11 +69,11 @@ export const skillCategories: { id: SkillCategory; label: string; note: string }
 ];
 
 /**
- * いま力を入れている分野（CURRENT FOCUS）。
+ * いま力を入れている分野（CURRENT FOCUS）。閉じた技術スタックのボックスの下端にだけ出す。
  * 点と枠の色は Tailwind が拾えるよう、クラス名をそのまま書く。
  */
 export const focusAreas: { label: string; dot: string; hover: string; pulse?: boolean }[] = [
-  { label: 'SC', dot: 'bg-emerald-500', hover: 'hover:border-emerald-300' },
+  { label: 'Security', dot: 'bg-emerald-500', hover: 'hover:border-emerald-300' },
   { label: 'DB', dot: 'bg-blue-500', hover: 'hover:border-blue-300' },
   { label: 'Web Application', dot: 'bg-indigo-500', hover: 'hover:border-indigo-300' },
   { label: '3D Modeling', dot: 'bg-orange-500', hover: 'hover:border-orange-300' },
