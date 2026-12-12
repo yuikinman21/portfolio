@@ -6,12 +6,18 @@ import { timeline, timelineTypeLabel, type TimelineEntry } from '@/app/content/t
 
 /** ドラム 1 行の高さ(px) */
 const ROW = 38;
-/** ドラムに見えている行数（奇数にして中央を 1 行に決める） */
+/** ドラムに見えている行数 */
 const VISIBLE = 5;
 const DRUM_H = ROW * VISIBLE;
-/** 先頭・末尾の項目も中央に来られるよう、上下に空ける余白 */
-const PAD = (DRUM_H - ROW) / 2;
-/** 中央から 1 行離れるごとに奥へ傾ける角度 */
+/**
+ * 選択位置（選択帯の上端）。上下中央ではなく上から 2 行目に置く。
+ * 新しい順に並んでいるので、選んだ項目の下に「これより前の経歴」が多く見えるほうが読みやすいため。
+ */
+const SELECT_TOP = ROW;
+/** 先頭の項目も選択位置に来られるよう上に空ける余白と、末尾の項目のために下に空ける余白 */
+const PAD_TOP = SELECT_TOP;
+const PAD_BOTTOM = DRUM_H - ROW - SELECT_TOP;
+/** 選択位置から 1 行離れるごとに奥へ傾ける角度 */
 const TILT_DEG = 20;
 
 
@@ -19,7 +25,7 @@ const TILT_DEG = 20;
 const startOf = (date: string) => date.split(' - ')[0];
 
 /**
- * 実務・開発経験のタイムライン（03. EXPERIENCE）。日付選択のドラムのように、中央の 1 件だけを
+ * 実務・開発経験のタイムライン（03. EXPERIENCE）。日付選択のドラムのように、選択位置（上から 2 行目）の 1 件だけを
  * 詳しく見せ、上下の項目は奥へ傾けて小さく薄くする。
  *
  * - 回転はブラウザ標準のスクロール + scroll-snap に任せる。ホイール・スワイプの慣性・
@@ -36,7 +42,7 @@ export default function TimelineDrum() {
   const [index, setIndex] = useState(0);
   const reduceMotion = useReducedMotion();
 
-  /** スクロール位置から各行の見た目と、中央にある項目を決める */
+  /** スクロール位置から各行の見た目と、選択位置にある項目を決める */
   const paint = useCallback(() => {
     frameRef.current = null;
     const scroller = scrollerRef.current;
@@ -115,11 +121,11 @@ export default function TimelineDrum() {
       <div className="flex flex-1 flex-col min-h-0 @min-[32rem]:grid @min-[32rem]:grid-cols-2 @min-[32rem]:gap-6">
       {/* --- ドラム --- */}
       <div className="relative shrink-0 @min-[14rem]:mt-1" style={{ height: DRUM_H }}>
-        {/* 中央の選択帯 */}
+        {/* 選択帯 */}
         <div
           aria-hidden
           className="pointer-events-none absolute inset-x-0 rounded-xl border-y border-emerald-200/80 bg-emerald-50/60"
-          style={{ top: PAD, height: ROW }}
+          style={{ top: SELECT_TOP, height: ROW }}
         />
         <div
           ref={scrollerRef}
@@ -131,10 +137,15 @@ export default function TimelineDrum() {
           aria-activedescendant={`timeline-row-${index}`}
           className="relative h-full overflow-y-auto snap-y snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-xl focus-visible:outline-2 focus-visible:outline-emerald-400"
           style={{
-            paddingTop: PAD,
-            paddingBottom: PAD,
-            maskImage: 'linear-gradient(to bottom, transparent, black 28%, black 72%, transparent)',
-            WebkitMaskImage: 'linear-gradient(to bottom, transparent, black 28%, black 72%, transparent)',
+            paddingTop: PAD_TOP,
+            paddingBottom: PAD_BOTTOM,
+            // 行の中心を選択帯の中心にそろえて止める（snap-center と組み合わせる）。
+            // スナップの基準になる範囲を下側で狭め、その中心が選択帯の中心に来るようにする。
+            // 行の上端でそろえると、行を傾けて縮めた分だけ止まる位置がずれる（中心は縮めても動かない）。
+            scrollPaddingBottom: DRUM_H - 2 * SELECT_TOP - ROW,
+            // 選択位置が上寄りなので、上は 1 行ぶんだけで薄くし、下はゆっくり薄くする
+            maskImage: 'linear-gradient(to bottom, transparent, black 18%, black 48%, transparent)',
+            WebkitMaskImage: 'linear-gradient(to bottom, transparent, black 18%, black 48%, transparent)',
           }}
         >
           {timeline.map((item, i) => (
@@ -162,18 +173,18 @@ export default function TimelineDrum() {
         </div>
 
         {/* 送りボタン（広いときだけ。ドラムの右端に縦に並べる） */}
-        <div className="absolute right-0 top-1/2 hidden -translate-y-1/2 translate-x-1 flex-col gap-1 @min-[14rem]:flex">
+        <div className="absolute right-0 hidden -translate-y-1/2 translate-x-1 flex-col gap-1 @min-[14rem]:flex" style={{ top: SELECT_TOP + ROW / 2 }}>
           <StepButton label="新しい経歴へ" disabled={index === 0} onClick={() => goTo(index - 1)} d="M5 15l7-7 7 7" />
           <StepButton label="古い経歴へ" disabled={index === timeline.length - 1} onClick={() => goTo(index + 1)} d="M19 9l-7 7-7-7" />
         </div>
       </div>
 
-      {/* --- 中央の項目の詳細 ---
+      {/* --- 選択中の項目の詳細 ---
           詳細の高さは項目ごとに違うが、ここで高さが変わるとボックスごと伸び縮みして周りの
           Bento がずれる。高さは固定し、中身は絶対配置にして、収まらない分だけ中でスクロールさせる。
           切り替えは、古い項目が消えるのを待たずに新しい項目を重ねて出す（mode="wait" にしない）。
           待つ設定だと、ドラムを素早く回して項目が立て続けに変わったとき、途中の項目が残って
-          ドラムの中央と詳細が食い違うことがあったため。絶対配置なので重なっても位置はずれない。 */}
+          ドラムの選択位置と詳細が食い違うことがあったため。絶対配置なので重なっても位置はずれない。 */}
       <div className="relative mt-2 flex-1 min-h-[185px] @min-[14rem]:min-h-[160px] border-t border-slate-100 @min-[32rem]:mt-1 @min-[32rem]:min-h-0 @min-[32rem]:border-t-0 @min-[32rem]:border-l @min-[32rem]:pl-6" aria-live="polite">
         <AnimatePresence initial={false}>
           <motion.div
