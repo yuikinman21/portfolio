@@ -11,6 +11,7 @@ import ContributionGraph from './components/ContributionGraph';
 import AnimatedBentoCard from './components/AnimatedBentoCard';
 import Label from './components/Label';
 import TechTag from './components/TechTag';
+import AutoScrollText from './components/AutoScrollText';
 import WorkCard from './components/works/WorkCard';
 import ShowMoreCard from './components/works/ShowMoreCard';
 import { works, featuredWorks, moreWorks } from './content/works';
@@ -323,8 +324,12 @@ export default function Home() {
         <AnimatedBentoCard delay={0.5} accent="blue" className="md:col-span-6 lg:col-span-1 p-6 flex flex-col bg-white overflow-hidden h-full">
           <Label text="04. TECH STACK & FOCUS" color="blue" />
 
-          {/* ★ インライン詳細情報エリア (高さを140pxに拡張し、内部構造を整理) */}
-          <div className="mt-5 h-[140px] relative shrink-0">
+          {/* インライン詳細情報エリア
+              技術スタック欄は PC では 4 列中の 1 列しかなく、画面幅ではなくボックス自身の幅で
+              組み方を切り替える（コンテナクエリ）。詳細パネルが 16rem(256px) 以上なら
+              アイコンを左に置く横並び、未満ならアイコンと名前を 1 行にまとめた縦並びにする。
+              縦並びで 1 行に収まらない名前と説明文は AutoScrollText で自動的に横へ流す。 */}
+          <div className="@container mt-5 h-[140px] relative shrink-0">
             <AnimatePresence mode="wait">
               {selectedSkill && (
                 <motion.div
@@ -336,48 +341,55 @@ export default function Home() {
                   onClick={() => {
                     if (selectedSkill.url) window.open(selectedSkill.url, '_blank', 'noopener,noreferrer');
                   }}
-                  className={`absolute inset-0 p-4 rounded-2xl bg-gradient-to-br from-slate-50 to-slate-100/50 border border-slate-200 flex gap-4 shadow-sm transition-[box-shadow,border-color] group/link ${selectedSkill.url ? 'cursor-pointer hover:shadow-md hover:border-blue-300' : ''}`}
+                  className={`absolute inset-0 p-4 rounded-2xl bg-gradient-to-br from-slate-50 to-slate-100/50 border border-slate-200 shadow-sm transition-[box-shadow,border-color] group/link
+                    grid grid-cols-[auto_minmax(0,1fr)] content-start gap-x-2.5 gap-y-2 [grid-template-areas:'icon_name'_'desc_desc'_'meta_meta']
+                    @min-[16rem]:content-stretch @min-[16rem]:grid-rows-[auto_1fr_auto] @min-[16rem]:gap-x-4 @min-[16rem]:gap-y-1.5 @min-[16rem]:[grid-template-areas:'icon_name'_'icon_desc'_'icon_meta']
+                    ${selectedSkill.url ? 'cursor-pointer hover:shadow-md hover:border-blue-300' : ''}`}
                 >
-                  {/* 左: アイコン */}
-                  <div className={`text-4xl ${selectedSkill.color} w-14 h-14 bg-white rounded-xl shadow-sm border border-slate-100 flex items-center justify-center shrink-0`}>
+                  {/* アイコン（横並びでは左列を縦に占有する） */}
+                  <div className={`[grid-area:icon] self-start ${selectedSkill.color} bg-white shadow-sm border border-slate-100 flex items-center justify-center shrink-0
+                    w-9 h-9 text-xl rounded-lg @min-[16rem]:w-14 @min-[16rem]:h-14 @min-[16rem]:text-4xl @min-[16rem]:rounded-xl`}>
                     <selectedSkill.icon />
                   </div>
-                  
-                  {/* 右: テキスト・ゲージ領域（重ならないようにflexで分割） */}
-                  <div className="flex-1 flex flex-col min-w-0">
-                    
-                    {/* 1段目: タイトル・バッジ・経験年数 */}
-                    <div className="flex justify-between items-start gap-2 mb-1.5">
-                      <div className="flex flex-col gap-1 min-w-0">
-                        <h3 className={`font-bold text-slate-800 text-sm truncate ${selectedSkill.url ? 'group-hover/link:text-blue-600 transition-colors' : ''}`}>
-                          {selectedSkill.name}
-                        </h3>
-                        <span className="w-max text-[8px] font-bold text-slate-500 bg-slate-200/50 px-1.5 py-0.5 rounded border border-slate-200">
-                          {selectedSkill.category}
-                        </span>
-                      </div>
-                      <span className="text-[9px] font-bold text-blue-600 font-mono bg-blue-50 px-1.5 py-0.5 rounded border border-blue-100 shrink-0 whitespace-nowrap">
-                        経験: {selectedSkill.exp}
+
+                  {/* 名前・カテゴリ・経験年数（経験年数は横並びのときだけここに出す） */}
+                  <div className="[grid-area:name] flex justify-between items-start gap-2 min-w-0">
+                    <div className="flex flex-col gap-1 min-w-0 flex-1">
+                      <h3 className={`font-bold text-slate-800 text-sm min-w-0 ${selectedSkill.url ? 'group-hover/link:text-blue-600 transition-colors' : ''}`}>
+                        <AutoScrollText text={selectedSkill.name} />
+                      </h3>
+                      <span className="w-max text-[8px] font-bold text-slate-500 bg-slate-200/50 px-1.5 py-0.5 rounded border border-slate-200">
+                        {selectedSkill.category}
                       </span>
                     </div>
+                    <span className="hidden @min-[16rem]:inline-block text-[9px] font-bold text-blue-600 font-mono bg-blue-50 px-1.5 py-0.5 rounded border border-blue-100 shrink-0 whitespace-nowrap">
+                      経験: {selectedSkill.exp}
+                    </span>
+                  </div>
 
-                    {/* 2段目: 説明文 (mb-autoでプログレスバーを下に押しやる) */}
-                    <p className="text-[10px] text-slate-500 leading-snug line-clamp-2 mb-auto">
-                      {selectedSkill.description}
-                    </p>
-                    
-                    {/* 3段目: プログレスバー */}
-                    <div className="flex items-center gap-2 mt-2 shrink-0">
-                      <span className="text-[9px] text-slate-400 font-bold w-6">Lv.{selectedSkill.level}</span>
-                      <div className="flex-1 bg-slate-200 rounded-full h-1.5 overflow-hidden">
-                        <motion.div
-                          initial={{ width: 0 }}
-                          animate={{ width: `${(selectedSkill.level / 5) * 100}%` }}
-                          transition={{ duration: 0.8, ease: "easeOut" }}
-                          className="bg-gradient-to-r from-blue-400 to-indigo-500 h-full rounded-full"
-                        ></motion.div>
-                      </div>
+                  {/* 説明文: 縦並びでは 1 行で横に流し、横並びでは 2 行まで折り返す */}
+                  <AutoScrollText
+                    text={selectedSkill.description}
+                    className="[grid-area:desc] text-[10px] text-slate-500 leading-snug @min-[16rem]:hidden"
+                  />
+                  <p className="[grid-area:desc] hidden @min-[16rem]:line-clamp-2 text-[10px] text-slate-500 leading-snug">
+                    {selectedSkill.description}
+                  </p>
+
+                  {/* レベル（縦並びでは経験年数もこの行の右端に出す） */}
+                  <div className="[grid-area:meta] flex items-center gap-2 self-end min-w-0">
+                    <span className="text-[9px] text-slate-400 font-bold w-6 shrink-0">Lv.{selectedSkill.level}</span>
+                    <div className="flex-1 min-w-0 bg-slate-200 rounded-full h-1.5 overflow-hidden">
+                      <motion.div
+                        initial={{ width: 0 }}
+                        animate={{ width: `${(selectedSkill.level / 5) * 100}%` }}
+                        transition={{ duration: 0.8, ease: "easeOut" }}
+                        className="bg-gradient-to-r from-blue-400 to-indigo-500 h-full rounded-full"
+                      ></motion.div>
                     </div>
+                    <span className="@min-[16rem]:hidden text-[9px] font-bold text-blue-600 font-mono shrink-0 whitespace-nowrap">
+                      {selectedSkill.exp}
+                    </span>
                   </div>
                 </motion.div>
               )}
