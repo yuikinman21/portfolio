@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import type { IconType } from 'react-icons';
 import { SiZenn, SiQiita, SiNote } from 'react-icons/si';
@@ -10,6 +10,8 @@ import type { NewsFeed, NewsItem, NewsSource } from '@/app/lib/news';
 const MAX_ITEMS = 4;
 /** 1 件を表示しておく時間(ms) */
 const INTERVAL_MS = 5000;
+/** スワイプとみなす横の移動量（px） */
+const SWIPE_PX = 40;
 
 const SOURCE_STYLE: Record<NewsSource, { label: string; icon: IconType; className: string }> = {
   zenn: { label: 'Zenn', icon: SiZenn, className: 'text-sky-600 bg-sky-50 border-sky-100' },
@@ -30,6 +32,7 @@ const formatDate = (iso: string) => {
  *
  * - 数秒ごとに 1 件ずつ切り替える。マウスを乗せている間・キーボードで中にいる間は止め、
  *   前後ボタンを押したら以降は自動で切り替えない（勝手に動き続けないように）。
+ * - タッチ端末では記事の部分を左右にスワイプしても切り替えられる（左へはらうと次、右へはらうと前）。
  * - 動きを減らす設定では自動で切り替えない。
  * - 読み込み中も高さを確保しておき、記事が届いたときに下のグリッドが押し下がらないようにする。
  *   取得に失敗したとき・記事が 0 件のときはテロップごと出さない。
@@ -43,6 +46,8 @@ export default function NewsTicker() {
   const [hovered, setHovered] = useState(false);
   const [stopped, setStopped] = useState(false);
   const reduceMotion = useReducedMotion();
+  // スワイプの開始位置（タッチ端末で左右にはらって切り替える）
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -78,6 +83,23 @@ export default function NewsTicker() {
   };
   const item = items?.[index];
 
+  // 横方向に一定以上動かしたときだけスワイプとみなす。縦の動き（ページのスクロール）が大きいときは無視する。
+  // スワイプしたときはブラウザがリンクのタップ（click）を発生させないので、記事が開いてしまうことはない。
+  const onTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    touchStart.current = { x: t.clientX, y: t.clientY };
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start || count < 2) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    step(dx < 0 ? 1 : -1);
+  };
+
   return (
     <motion.section
       aria-label="最新の投稿"
@@ -102,7 +124,12 @@ export default function NewsTicker() {
       </p>
       <span className="hidden h-4 w-px shrink-0 bg-slate-200 sm:block" aria-hidden />
 
-      <div className="relative col-start-1 row-start-1 h-[5rem] min-w-0 overflow-hidden sm:h-full sm:flex-1">
+      {/* touch-pan-y: 縦のスクロールはブラウザに任せ、横の動きはスワイプとして受け取る */}
+      <div
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+        className="relative col-start-1 row-start-1 h-[5rem] min-w-0 touch-pan-y overflow-hidden sm:h-full sm:flex-1"
+      >
         <AnimatePresence mode="wait" initial={false} custom={direction}>
           {item ? (
             <motion.a

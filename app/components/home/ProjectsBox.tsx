@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ViewTransition } from 'react';
+import { useEffect, useRef, useState, ViewTransition } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import { works, type Work } from '@/app/content/works';
 import { accentRgb, accentStyles } from '@/app/content/accents';
 import { workDetails } from '../works';
@@ -20,6 +21,12 @@ import { sectionPath } from './sections';
  * 一覧が組み替わるときは各タイルが新しい位置へ動き、タイルを押すとそのタイルが詳細の枠へ変形する。
  */
 const workTransitionName = (slug: string) => `work-${slug}`;
+/** スライドの間隔（gap-3）と、ボックスの内側の余白（px-6）。送り先の位置の計算に使う */
+const SLIDE_GAP = 12;
+const SLIDE_INSET = 24;
+/** 自動で次のスライドへ送る間隔と、触ったあと自動送りを止めておく時間 */
+const AUTO_INTERVAL_MS = 4000;
+const AUTO_PAUSE_MS = 10000;
 export default function ProjectsBox({ open, slug }: { open: boolean; slug: string | null }) {
   const work = open && slug ? works.find((w) => w.slug === slug) : undefined;
   if (work) return <ProjectDetail work={work} />;
@@ -37,21 +44,112 @@ export default function ProjectsBox({ open, slug }: { open: boolean; slug: strin
         {open ? <CloseLink /> : <ExpandLink href={sectionPath('projects')} id="open-projects" label="プロジェクトを広げる" />}
       </div>
 
-      {/* 閉じているとき、スマホ幅（ボックスが 34rem 未満）では横にスワイプして見る並びにする。
-          縦に 4 つ並べると、広げたとき（縦の一覧）との違いがほとんど感じられないため。
-          次のタイルを少し覗かせて、横に続いていることを示す。 */}
+      <ProjectList open={open} />
+    </div>
+  );
+}
+
+/**
+ * 作品のタイルの並び。
+ * - スマホ幅（ボックスが 34rem 未満）: 閉じていても広げていても、1 枚ずつ横に送るスライドショーにする。
+ *   スワイプで送れるほか、下の ‹ ● › で前後・任意の 1 枚へ移れる。広げたときは説明とタグも出る。
+ * - それより広いとき: 閉じていれば 4 列（タブレットは 2 列）、広げれば 2 列のグリッド。
+ * 送りはブラウザ標準の横スクロール + scroll-snap に任せ、何枚目かはスクロール位置から求める。
+ * スライドショーのときは数秒ごとに 1 → 2 → 3 → 4 と自動で送り、4 の次は逆向きに巻き戻して 1 へ戻る。
+ * 触ったら（スワイプ・矢印・点）しばらく自動送りを止め、動きを減らす設定では自動で送らない。
+ */
+function ProjectList({ open }: { open: boolean }) {
+  const listRef = useRef<HTMLUListElement>(null);
+  const [current, setCurrent] = useState(0);
+  const reduceMotion = useReducedMotion();
+  /** 最後に触った時刻。ここから AUTO_PAUSE_MS の間は自動で送らない */
+  const touchedAt = useRef(0);
+  /** 自動送りのタイマーから読む、今の枚数（タイマーを張り直さずに済むよう ref にも持つ） */
+  const currentRef = useRef(0);
+
+  const onScroll = () => {
+    const ul = listRef.current;
+    const first = ul?.children[0] as HTMLElement | undefined;
+    if (!ul || !first) return;
+    const step = first.offsetWidth + SLIDE_GAP;
+    const i = Math.min(works.length - 1, Math.max(0, Math.round(ul.scrollLeft / step)));
+    currentRef.current = i;
+    setCurrent(i);
+  };
+  // 4 の次は 1 へ。横スクロールで左端まで戻すので、自然に逆向きに巻き戻る
+  const scrollToSlide = (i: number) => {
+    const ul = listRef.current;
+    const target = ul?.children[(i + works.length) % works.length] as HTMLElement | undefined;
+    if (!ul || !target) return;
+    ul.scrollTo({ left: target.offsetLeft - ul.offsetLeft - SLIDE_INSET, behavior: 'smooth' });
+  };
+  const goTo = (i: number) => {
+    touchedAt.current = Date.now();
+    scrollToSlide(i);
+  };
+
+  useEffect(() => {
+    if (reduceMotion) return;
+    const timer = setInterval(() => {
+      const ul = listRef.current;
+      // スライドショーになっていない（横にはみ出していない）幅では送らない
+      if (!ul || ul.scrollWidth <= ul.clientWidth + 1) return;
+      if (Date.now() - touchedAt.current < AUTO_PAUSE_MS) return;
+      scrollToSlide(currentRef.current + 1);
+    }, AUTO_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, [reduceMotion]);
+
+  return (
+    <>
       <ul
-        className={
-          open
-            ? 'mt-3 grid grid-cols-1 gap-4 @min-[34rem]:grid-cols-2'
-            : 'project-carousel mt-3 -mx-6 flex snap-x snap-mandatory scroll-px-6 gap-3 overflow-x-auto px-6 pb-1 [scrollbar-width:none] @min-[34rem]:mx-0 @min-[34rem]:grid @min-[34rem]:grid-cols-2 @min-[34rem]:gap-4 @min-[34rem]:overflow-visible @min-[34rem]:px-0 @min-[34rem]:pb-0 @min-[56rem]:grid-cols-4'
-        }
+        ref={listRef}
+        onScroll={onScroll}
+        onPointerDown={() => { touchedAt.current = Date.now(); }}
+        onTouchStart={() => { touchedAt.current = Date.now(); }}
+        aria-roledescription="スライドショー"
+        className={`project-carousel mt-3 -mx-6 flex snap-x snap-mandatory scroll-px-6 gap-3 overflow-x-auto px-6 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden
+          @min-[34rem]:mx-0 @min-[34rem]:grid @min-[34rem]:grid-cols-2 @min-[34rem]:gap-4 @min-[34rem]:overflow-visible @min-[34rem]:px-0 @min-[34rem]:pb-0
+          ${open ? '' : '@min-[56rem]:grid-cols-4'}`}
       >
-        {works.map((w) => (
-          <ProjectTile key={w.slug} work={w} detailed={open} />
+        {works.map((w, i) => (
+          <ProjectTile key={w.slug} work={w} detailed={open} label={`${i + 1} / ${works.length}`} />
         ))}
       </ul>
-    </div>
+
+      {/* スライドの送り（スマホ幅のときだけ） */}
+      <div className="mt-3 flex items-center justify-center gap-3 @min-[34rem]:hidden">
+        <SlideButton label="前のプロジェクト" onClick={() => goTo(current - 1)} d="M15 19l-7-7 7-7" />
+        <div className="flex items-center gap-1.5">
+          {works.map((w, i) => (
+            <button
+              key={w.slug}
+              type="button"
+              onClick={() => goTo(i)}
+              aria-label={`${w.title}（${i + 1} 枚目）を表示`}
+              aria-current={i === current ? 'true' : undefined}
+              className={`relative z-10 h-1.5 rounded-full transition-all duration-300 ${i === current ? 'w-5 bg-purple-500' : 'w-1.5 bg-slate-300 hover:bg-slate-400'}`}
+            />
+          ))}
+        </div>
+        <SlideButton label="次のプロジェクト" onClick={() => goTo(current + 1)} d="M9 5l7 7-7 7" />
+      </div>
+    </>
+  );
+}
+
+function SlideButton({ label, onClick, d }: { label: string; onClick: () => void; d: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      className="relative z-10 grid h-8 w-8 place-items-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm transition-colors hover:border-purple-300 hover:text-purple-600"
+    >
+      <svg className="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d={d} />
+      </svg>
+    </button>
   );
 }
 
@@ -68,10 +166,11 @@ function StatusBadge({ work }: { work: Work }) {
 }
 
 /** 作品 1 つのタイル。押すとボックスがその作品の詳細まで広がる。 */
-function ProjectTile({ work, detailed }: { work: Work; detailed: boolean }) {
+function ProjectTile({ work, detailed, label }: { work: Work; detailed: boolean; label: string }) {
   const s = accentStyles[work.accent];
   return (
-    <li className={detailed ? '' : 'w-[78%] shrink-0 snap-start @min-[34rem]:w-auto'}>
+    // スマホ幅では 1 枚がボックスの幅いっぱいのスライドになる
+    <li aria-roledescription="スライド" aria-label={label} className="w-full shrink-0 snap-start @min-[34rem]:w-auto">
       <ViewTransition name={workTransitionName(work.slug)} default="tile">
       <Link
         href={sectionPath('projects', work.slug)}
