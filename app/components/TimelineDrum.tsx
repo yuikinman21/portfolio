@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { timeline, type TimelineEntry, type TimelineType } from '@/app/content/timeline';
+import { timeline, timelineTypeLabel, type TimelineEntry } from '@/app/content/timeline';
 
 /** ドラム 1 行の高さ(px) */
 const ROW = 38;
@@ -14,13 +14,12 @@ const PAD = (DRUM_H - ROW) / 2;
 /** 中央から 1 行離れるごとに奥へ傾ける角度 */
 const TILT_DEG = 20;
 
-const TYPE_LABEL: Record<TimelineType, string> = { cert: 'CERT', edu: 'EDU', work: 'WORK' };
 
 /** ドラムの行には開始時期だけを出す（期間の全体は詳細側に出す） */
 const startOf = (date: string) => date.split(' - ')[0];
 
 /**
- * 経歴タイムライン（03. TIMELINE）。日付選択のドラムのように、中央の 1 件だけを
+ * 実務・開発経験のタイムライン（03. EXPERIENCE）。日付選択のドラムのように、中央の 1 件だけを
  * 詳しく見せ、上下の項目は奥へ傾けて小さく薄くする。
  *
  * - 回転はブラウザ標準のスクロール + scroll-snap に任せる。ホイール・スワイプの慣性・
@@ -168,9 +167,12 @@ export default function TimelineDrum() {
 
       {/* --- 中央の項目の詳細 ---
           詳細の高さは項目ごとに違うが、ここで高さが変わるとボックスごと伸び縮みして周りの
-          Bento がずれる。高さは固定し、中身は絶対配置にして、収まらない分だけ中でスクロールさせる。 */}
+          Bento がずれる。高さは固定し、中身は絶対配置にして、収まらない分だけ中でスクロールさせる。
+          切り替えは、古い項目が消えるのを待たずに新しい項目を重ねて出す（mode="wait" にしない）。
+          待つ設定だと、ドラムを素早く回して項目が立て続けに変わったとき、途中の項目が残って
+          ドラムの中央と詳細が食い違うことがあったため。絶対配置なので重なっても位置はずれない。 */}
       <div className="relative mt-2 flex-1 min-h-[185px] @min-[14rem]:min-h-[160px] border-t border-slate-100" aria-live="polite">
-        <AnimatePresence mode="wait" initial={false}>
+        <AnimatePresence initial={false}>
           <motion.div
             key={index}
             initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
@@ -183,7 +185,7 @@ export default function TimelineDrum() {
             <div className="flex flex-wrap items-center gap-1.5">
               {entry.type && (
                 <span className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider text-slate-500">
-                  {TYPE_LABEL[entry.type]}
+                  {timelineTypeLabel[entry.type]}
                 </span>
               )}
               {entry.pending && (
