@@ -13,11 +13,11 @@ import Label from './components/Label';
 import TechTag from './components/TechTag';
 import AutoScrollText from './components/AutoScrollText';
 import NewsTicker from './components/NewsTicker';
+import TimelineDrum from './components/TimelineDrum';
 import WorkCard from './components/works/WorkCard';
 import ShowMoreCard from './components/works/ShowMoreCard';
 import { works, featuredWorks, moreWorks } from './content/works';
 import { skills, topRowSkills, bottomRowSkills, type Skill } from './content/skills';
-import { timeline, type TimelineType } from './content/timeline';
 import { workDetails } from './components/works';
 import { cubicBezier, COLLAPSE_EASE, COLLAPSE_MS } from './lib/easing';
 
@@ -296,31 +296,7 @@ export default function Home() {
         {/* 4. Timeline (History & Status) */}
         <AnimatedBentoCard delay={0.4} accent="green" className="md:col-span-3 lg:col-span-1 p-6 flex flex-col group h-full min-h-[400px]">
           <Label text="03. TIMELINE" color="green" />
-
-          <div 
-            className="flex-1 mt-4 relative w-full h-full min-h-[0]"
-            style={{
-              maskImage: 'linear-gradient(to bottom, black calc(100% - 40px), transparent 100%)',
-              WebkitMaskImage: 'linear-gradient(to bottom, black calc(100% - 40px), transparent 100%)'
-            }}
-          >
-            <div className="absolute inset-0 overflow-y-auto overflow-x-hidden px-2 pt-6 pb-10 scroll-pt-6 custom-scrollbar snap-y snap-mandatory">
-
-              {timeline.map((entry) => (
-                <ExpandableTimelineItem
-                  key={`${entry.date}-${entry.title}`}
-                  date={entry.date}
-                  title={entry.title}
-                  org={entry.org}
-                  type={entry.type}
-                  isCurrent={entry.isCurrent}
-                >
-                  {entry.description}
-                </ExpandableTimelineItem>
-              ))}
-
-            </div>
-          </div>
+          <TimelineDrum />
         </AnimatedBentoCard>
         
 
@@ -617,109 +593,6 @@ function SocialButton({ href, label, icon }: { href: string; label: string; icon
     </a>
   );
 }
-
-// アコーディオン機能を持たせたタイムラインのラッパーコンポーネント
-function ExpandableTimelineItem({ date, title, org, type, isCurrent, children }: { date: string, title: string, org?: string, type?: TimelineType, isCurrent?: boolean, children: React.ReactNode }) {
-  const [isOpen, setIsOpen] = useState(false);
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "0px 0px -20px 0px" }}
-      transition={{ type: "spring", stiffness: 200, damping: 20 }}
-      className="snap-start my-4 mx-2 rounded-xl transition-[background-color,transform,box-shadow,border-color] duration-300 hover:bg-emerald-50/40 hover:translate-x-1 hover:shadow-[0_0_15px_rgba(16,185,129,0.15)] border border-transparent hover:border-emerald-200 group/expand relative"
-    >
-      {/* クリック領域をカード全体に広げる透明ボタン */}
-      <button onClick={() => setIsOpen(!isOpen)} className="absolute inset-0 w-full h-full z-10 cursor-pointer focus:outline-none" aria-label="Toggle details"></button>
-
-      {/* コンテンツ領域 */}
-      <div className="relative z-0 p-3 pointer-events-none">
-        
-        {/* 右上の矢印アイコン (テキストなし) */}
-        <div className="absolute right-2 top-3 text-slate-300 group-hover/expand:text-emerald-500 transition-transform duration-300 z-20">
-          <motion.svg 
-            animate={{ rotate: isOpen ? 180 : 0 }} 
-            className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-          </motion.svg>
-        </div>
-
-        <TimelineItem date={date} title={title} org={org} type={type} isCurrent={isCurrent}>
-          {/* クリックで開く詳細コンテンツ */}
-          <AnimatePresence>
-            {isOpen && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.3, ease: "easeInOut" }}
-                className="overflow-hidden"
-              >
-                {/* 開いたエリアに少し背景色をつけて「インナーカード」っぽくする */}
-                <div className="mt-3 pt-3 border-t border-emerald-100/50">
-                  {children}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </TimelineItem>
-      </div>
-    </motion.div>
-  );
-}
-
-function TimelineItem({ date, title, org, children, icon, isCurrent, type }: { date: string, title: string, org?: string, children?: ReactNode, icon?: string, isCurrent?: boolean, type?: TimelineType }) {
-  return (
-    <div className="relative pl-6 pb-6 border-l-2 border-slate-100 last:border-0 last:pb-0 hover:border-green-200 transition-colors group/item">
-      
-      {/* --- タイムラインの丸ポチ --- */}
-      <div 
-        className={`absolute -left-[9px] top-0 w-4 h-4 rounded-full border-2 border-white box-content z-10 transition-all duration-300 group-hover/item:scale-110
-          ${isCurrent 
-            ? 'bg-green-500 shadow-[0_0_0_4px_rgba(34,197,94,0.1)]' 
-            : type === 'cert' 
-              ? 'bg-amber-400' 
-              : 'bg-slate-300 group-hover/item:bg-green-400'
-          }`} 
-      />
-      
-      {/* --- 日付 & ステータスバッジ --- */}
-      <div className="flex flex-wrap items-center gap-x-2 mb-1">
-        <span className="font-mono text-xs text-slate-400 font-bold transition-colors">
-          {date}
-        </span>
-        {isCurrent && (
-          <span className="text-[10px] bg-green-100 text-green-700 px-1.5 py-0.5 rounded font-bold tracking-wider">
-            CURRENT
-          </span>
-        )}
-      </div>
-      
-      {/* --- タイトル --- */}
-      <h4 className="font-bold text-slate-800 text-sm flex items-center gap-2 group-hover/item:text-emerald-600 transition-colors">
-        {icon && <span>{icon}</span>}
-        {title}
-      </h4>
-
-      {/* --- 所属・組織名 --- */}
-      {org && (
-        <div className="text-xs text-slate-500 font-medium mt-0.5">
-          {org}
-        </div>
-      )}
-      
-      {/* --- 詳細説明 --- */}
-      {children && (
-        <div className="mt-2 text-xs text-slate-600 leading-relaxed opacity-80 group-hover/item:opacity-100 transition-opacity">
-          {children}
-        </div>
-      )}
-    </div>
-  );
-}
-
 
 //メールアドレススパム対策のため、ユーザ名とドメインを分割して渡すコンポーネント
 function ContactButton({ user, domain, label }: { user: string; domain: string; label: string }) {
